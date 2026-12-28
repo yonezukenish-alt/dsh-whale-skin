@@ -38,6 +38,6 @@ Changes save automatically. Press Esc to close the panel or **恢复全部默认
 
 The wallpaper lives on a fixed GPU layer whose blur and filters are computed once per change, not on every scroll frame, and the veil layer has no backdrop filter of its own.
 
-UI text and prose use a clean sans-serif stack (Claude Style Inter, Inter, MiSans, Noto Sans SC, falling back to system sans-serif). Code blocks and inline code use a monospace stack (JetBrains Mono, Cascadia Code, falling back to Consolas and ui-monospace). No font files are downloaded.
+UI text and prose default to modern Inter + Noto Sans SC (Source Han Sans) with native variable weight 500 and browser synthetic bold disabled; switch to MiSans or Microsoft YaHei in the **界面字体** selector. Code blocks and inline code use a monospace stack (JetBrains Mono, Cascadia Code, falling back to Consolas and ui-monospace). No font files are downloaded.
 
 Local images are compressed and stored on your device. The browser saves remote image URLs and contacts the image host. Avoid URLs containing private tokens. Disabling the plugin restores the original interface and keeps your preferences.

@@ -286,6 +286,17 @@ test('client plugin: defaults, presets, CSS anti-fog tuning, i18n, storage sync,
   assert.ok(styleEl.textContent.includes('[data-dsh-whale-dark][data-dsh-whale-dark]'), 'dark rules carry boosted specificity to beat claude-style wallpaper canvas');
   assert.ok(afterIdx > 0, 'body veil rule found');
   assert.ok(styleEl.textContent.slice(afterIdx, afterIdx + 600).includes('backdrop-filter: none !important'), 'veil layer has no backdrop-filter');
+  assert.ok(styleEl.textContent.includes('"Noto Sans SC"') && styleEl.textContent.includes('font-synthesis: none'), 'default font uses Noto Sans SC with synthetic bold disabled');
+  assert.ok(!styleEl.textContent.includes('font-weight: 600;\n}'), 'sidebar labels no longer force heavy 600 weight');
+
+  // font preset switching
+  btnByText('MiSans').click();
+  await flush();
+  assert.ok(styleEl.textContent.includes('MiSans'), 'MiSans font preset updates CSS');
+  await new Promise((r) => setTimeout(r, 240));
+  assert.equal(JSON.parse(localStorage.getItem('dsh-whale-skin:settings:v9')).fontPreset, 'misans', 'font preset persisted');
+  btnByText('现代标准').click();
+  await flush();
 
   // i18n switch zh -> en
   document.documentElement.lang = 'en-US';

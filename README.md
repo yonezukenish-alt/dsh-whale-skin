@@ -50,7 +50,7 @@ github:yonezukenish-alt/dsh-whale-skin
 
 - **换壁纸**　选择内置插画、本地图片或图片链接。用九宫格指定裁切时要保留的位置。
 - **调质感**　明暗外观跟随 DSH。壁纸遮罩浓度、饱和度、对比度与卡片底色可单独调整。
-- **统一字体**　界面和正文统一使用无衬线字体（优先 Claude Style Inter / Inter / MiSans / Noto Sans SC），代码统一使用等宽字体（优先 JetBrains Mono / Cascadia Code）。字体缺失时自动回退系统字体，不下载外部字体文件。
+- **统一字体**　默认现代标准 Inter + 思源黑体（Noto Sans SC），支持原生 500 字重并关闭浏览器合成粗体；可在面板里一键切换 MiSans 或微软雅黑。代码统一使用等宽字体（优先 JetBrains Mono / Cascadia Code），不下载外部字体文件。
 
 本地图片只保存在当前设备。使用网络图片时，浏览器会访问图片所在的网站。[了解图片存储与设置](docs/DETAIL.zh.md)
 

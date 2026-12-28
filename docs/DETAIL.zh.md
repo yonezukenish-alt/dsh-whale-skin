@@ -40,6 +40,6 @@
 
 壁纸绘制在固定的静态图层上，模糊和滤镜只在调整参数时计算一次，滚动时不会反复触发背景模糊重绘；遮罩层本身不使用毛玻璃滤镜。
 
-界面与正文统一使用无衬线字体（优先 Claude Style Inter、Inter、MiSans、Noto Sans SC，回退系统无衬线字体），代码与代码块统一使用等宽字体（优先 JetBrains Mono、Cascadia Code，回退 Consolas / 系统等宽字体）。插件不下载字体。
+界面与正文默认使用现代标准 Inter + 思源黑体（Claude Style Inter / Inter + Noto Sans SC，可变字重原生 500，关闭合成粗体避免笔画发糊），也可在「界面字体」里切换 MiSans 或微软雅黑。代码与代码块统一使用等宽字体（优先 JetBrains Mono、Cascadia Code，回退 Consolas / 系统等宽字体）。插件不下载字体。
 
 本地图片在设备上压缩后保存，不上传。浏览器会保存图片链接并访问图片所在的网站，请避免使用带有私密令牌的链接。停用插件后恢复原有界面，保留你的设置。

@@ -8,8 +8,14 @@ window.__ModuleLoader__.load({
     const DB_WALL_KEY = 'custom-wallpaper';
     const BUILTIN_WALLPAPER = new URL('/plugins/dsh-whale-skin/assets/background.webp', window.location.origin).href;
 
-    const TEXT_FONT = '"Claude Style Inter", Inter, MiSans, "Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif';
-    const CODE_FONT = '"JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace';
+    const FONT_STACKS = {
+      standard: '"Claude Style Inter", Inter, "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif',
+      misans: '"Claude Style Inter", Inter, MiSans, "Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif',
+      yahei: '"Claude Style Inter", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif',
+    };
+    const fontStack = (key) => FONT_STACKS[key] || FONT_STACKS.standard;
+    const TEXT_FONT = FONT_STACKS.standard;
+    const CODE_FONT = '"JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, "Noto Sans SC", monospace';
     const IMMERSIVE = {
       labelKey: 'presetImmerse',
       v: { opacity: 0.58, blur: 0, saturate: 115, contrast: 108, cardTint: 0.14, veilOpacity: 0.28, veilColor: '#101d31' },
@@ -37,6 +43,7 @@ window.__ModuleLoader__.load({
       composerRadius: 14,
       composerShadow: 0.36,
       composerColor: '#101d31',
+      fontPreset: 'standard',
     };
 
     const PRESETS = [
@@ -73,6 +80,7 @@ window.__ModuleLoader__.load({
         slComposerRadius: '输入框圆角', slComposerShadow: '输入框投影强度', slVeilOpacity: '壁纸遮罩浓度（越低越通透）',
         slBlur: '壁纸模糊', slSaturate: '壁纸饱和度', slContrast: '壁纸对比度', slOpacity: '卡片不透明度', slCardTint: '卡片底色浓度',
         hairlineLabel: '玻璃边缘高光细描边', protectLabel: '文字与输入框对比度保护',
+        fontLabel: '界面字体', fontStandard: '现代标准', fontMiSans: 'MiSans', fontYaHei: '微软雅黑',
         reset: '恢复全部默认', triggerLabel: '皮肤', triggerTitle: '背景皮肤',
         errTimeout: '图片加载超时', errCancelled: '已取消更换壁纸', errNotImage: '链接不是有效图片', errLoadImg: '无法加载这张图片',
         errPickImage: '请选择图片文件', errTooBig: '请选择不超过 32 MB 的图片', errDecode: '无法解析该图片',
@@ -97,6 +105,7 @@ window.__ModuleLoader__.load({
         slComposerRadius: 'Composer corner radius', slComposerShadow: 'Composer shadow', slVeilOpacity: 'Wallpaper veil (lower = clearer)',
         slBlur: 'Wallpaper blur', slSaturate: 'Wallpaper saturation', slContrast: 'Wallpaper contrast', slOpacity: 'Card opacity', slCardTint: 'Card tint density',
         hairlineLabel: 'Glass rim highlight', protectLabel: 'Text and composer contrast guard',
+        fontLabel: 'Interface font', fontStandard: 'Modern', fontMiSans: 'MiSans', fontYaHei: 'YaHei',
         reset: 'Reset to defaults', triggerLabel: 'Skin', triggerTitle: 'Wallpaper & Skin',
         errTimeout: 'Image load timed out', errCancelled: 'Wallpaper change cancelled', errNotImage: 'URL is not a valid image', errLoadImg: 'Could not load this image',
         errPickImage: 'Please choose an image file', errTooBig: 'Please choose an image under 32 MB', errDecode: 'Could not decode this image',
@@ -148,6 +157,7 @@ window.__ModuleLoader__.load({
       s.veilColor = typeof s.veilColor === 'string' && /^#[0-9a-f]{6}$/i.test(s.veilColor)
         ? s.veilColor.toLowerCase() : DEFAULTS.veilColor;
       s.fit = ['cover', 'contain', 'stretch'].includes(s.fit) ? s.fit : DEFAULTS.fit;
+      s.fontPreset = Object.prototype.hasOwnProperty.call(FONT_STACKS, s.fontPreset) ? s.fontPreset : DEFAULTS.fontPreset;
       s.posX = clamp(s.posX, 0, 100, DEFAULTS.posX);
       s.posY = clamp(s.posY, 0, 100, DEFAULTS.posY);
       s.hairline = s.hairline !== false;
@@ -311,6 +321,7 @@ ${scope('.wsk-note')} { font-size: 11.5px; color: ${p.sub} !important; opacity: 
       const composerRimLight = s.hairline ? `rgba(168,206,255,${s.composerEdge})` : 'transparent';
       const composerRimWarm = s.hairline ? `rgba(40,64,100,${s.composerEdge})` : 'transparent';
       const composerShadowCss = `0 10px 32px rgba(4,10,22,${s.composerShadow}), inset 0 1px 0 rgba(168,206,255,${(s.composerEdge * 0.7).toFixed(3)})`;
+      const textFont = fontStack(s.fontPreset);
       const composerTextGuard = s.protect
         ? '0 1px 3px rgba(4,11,24,0.85), 0 0 6px rgba(4,11,24,0.5)'
         : 'none';
@@ -388,15 +399,15 @@ ${PBD}, ${PBD} #root, ${PBD} > [data-windows-menu] {
 
 ${PBD} {
   color: #171f2e !important;
-  --dsw-font-family: ${TEXT_FONT} !important;
-  --dsw-font-family-brand: ${TEXT_FONT} !important;
-  --dsh-font-family-text: ${TEXT_FONT} !important;
-  --dsh-font-family-text-default: ${TEXT_FONT} !important;
-  --dsh-claude-font-ui: ${TEXT_FONT} !important;
-  --dsh-claude-font-serif: ${TEXT_FONT} !important;
-  --dsh-claude-font-prose: ${TEXT_FONT} !important;
-  --dsh-claude-font-brand: ${TEXT_FONT} !important;
-  --dsh-claude-input-font-family: ${TEXT_FONT} !important;
+  --dsw-font-family: ${textFont} !important;
+  --dsw-font-family-brand: ${textFont} !important;
+  --dsh-font-family-text: ${textFont} !important;
+  --dsh-font-family-text-default: ${textFont} !important;
+  --dsh-claude-font-ui: ${textFont} !important;
+  --dsh-claude-font-serif: ${textFont} !important;
+  --dsh-claude-font-prose: ${textFont} !important;
+  --dsh-claude-font-brand: ${textFont} !important;
+  --dsh-claude-input-font-family: ${textFont} !important;
   --ds-font-family-code: ${CODE_FONT} !important;
   --dsh-font-family-code: ${CODE_FONT} !important;
   --dsh-font-family-code-default: ${CODE_FONT} !important;
@@ -406,10 +417,10 @@ ${PBD} {
   --dsw-font-markdown-code-block-font-family: ${CODE_FONT} !important;
   --dsw-font-markdown-code-block-small-font-family: ${CODE_FONT} !important;
   --dsh-claude-font-code: ${CODE_FONT} !important;
-  --dsh-claude-font-brand: ${TEXT_FONT} !important;
-  --dsh-claude-font-ui: ${TEXT_FONT} !important;
-  --dsh-claude-font-prose: ${TEXT_FONT} !important;
-  --dsh-claude-font-serif: ${TEXT_FONT} !important;
+  --dsh-claude-font-brand: ${textFont} !important;
+  --dsh-claude-font-ui: ${textFont} !important;
+  --dsh-claude-font-prose: ${textFont} !important;
+  --dsh-claude-font-serif: ${textFont} !important;
   --dsw-alias-label-primary: #121a29 !important;
   --dsw-alias-label-secondary: #1d2839 !important;
   --dsw-alias-label-tertiary: #263244 !important;
@@ -595,10 +606,12 @@ ${dpbd(` :is(${POP_SEL})`)} {
 }
 
 ${PBD}, ${PBD} :where(#root, button, input, textarea, select, [contenteditable="true"]) {
-  font-family: ${TEXT_FONT} !important;
+  font-family: ${textFont} !important;
+  font-synthesis: none;
 }
 ${PBD} :not(code, pre, kbd, samp, code *, pre *, kbd *, samp *, .katex, .katex *, [class*="monaco-"], .monaco-editor *, .xterm *, [class*="iconfont"], [class*="material-symbols"], script, style) {
-  font-family: ${TEXT_FONT} !important;
+  font-family: ${textFont} !important;
+  font-synthesis: none;
 }
 ${PBD} :is(pre, code, kbd, samp, pre *, code *, kbd *, samp *, .cm-line, .cm-line *):not(.katex, .katex *) {
   font-family: ${CODE_FONT} !important;
@@ -618,11 +631,11 @@ ${PBD} :is([data-pane="sidebar"], [data-slot="sidebar-column"], [class*="_sideba
 }
 ${PBD} :is([data-pane="sidebar"], [data-slot="sidebar-column"], [class*="_sidebarCol"], [data-dsh-header-band],
   [data-slot="top-strip"], [data-rightbar-col]) :is(button, label, time, small, [role="tab"], [role="treeitem"]) {
-  font-weight: 600;
+  font-weight: 500;
 }
 ${PBD} :is([data-conversation-scroll], [data-dsh-claude-transcript], [data-markdown], article) :is(p, li, blockquote):not(pre *, code *, .katex *) {
   line-height: 1.78;
-  font-weight: 500;
+  font-weight: 400;
 }
 ${PBD} :is(textarea, input)::placeholder {
   color: var(--dsw-alias-label-tertiary) !important;
@@ -1185,6 +1198,27 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
       });
 
       root.appendChild(sectionTitle('secDetails'));
+      const fontLabel = document.createElement('div');
+      fontLabel.className = 'wsk-sec';
+      fontLabel.style.marginTop = '4px';
+      bind(fontLabel, 'fontLabel');
+      root.appendChild(fontLabel);
+      const fontRow = document.createElement('div');
+      fontRow.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;';
+      const fontPresetBtns = [
+        { v: 'standard', labelKey: 'fontStandard' },
+        { v: 'misans', labelKey: 'fontMiSans' },
+        { v: 'yahei', labelKey: 'fontYaHei' },
+      ].map((d) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'wsk-btn';
+        bind(b, d.labelKey);
+        b.addEventListener('click', () => store.set({ fontPreset: d.v }));
+        fontRow.appendChild(b);
+        return { el: b, v: d.v };
+      });
+      root.appendChild(fontRow);
       const toggleDefs = [
         { key: 'hairline', labelKey: 'hairlineLabel' },
         { key: 'protect', labelKey: 'protectLabel' },
@@ -1242,6 +1276,7 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
         for (const { el, def } of composerPresetBtns) {
           setActive(el, Object.keys(def.v).every((k) => s[k] === def.v[k]));
         }
+        for (const { el, v } of fontPresetBtns) setActive(el, s.fontPreset === v);
         if (document.activeElement !== colorInput && colorInput.value !== s.composerColor) colorInput.value = s.composerColor;
         if (document.activeElement !== veilColorInput && veilColorInput.value !== s.veilColor) veilColorInput.value = s.veilColor;
         setActive(btnBuiltin, s.source === 'builtin');
@@ -1442,7 +1477,7 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
             if (!menuStyle || menuHost !== host) {
               if (menuStyle) menuStyle.remove();
               menuStyle = document.createElement('style');
-              menuStyle.textContent = `[role="menubar"]{font-family:${TEXT_FONT}!important;}#dsh-whale-skin-trigger{font-family:${TEXT_FONT}!important;-webkit-app-region:no-drag!important;box-shadow:none!important;background-image:none!important;border:0!important;}#dsh-whale-skin-trigger:hover{background:rgba(127,147,180,0.16)!important;}`;
+              menuStyle.textContent = `[role="menubar"]{font-family:var(--dsw-font-family)!important;}#dsh-whale-skin-trigger{font-family:var(--dsw-font-family)!important;-webkit-app-region:no-drag!important;box-shadow:none!important;background-image:none!important;border:0!important;}#dsh-whale-skin-trigger:hover{background:rgba(127,147,180,0.16)!important;}`;
               (host.shadowRoot || document.head).appendChild(menuStyle);
               menuHost = host;
             }
