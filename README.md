@@ -14,7 +14,7 @@ DeepSeek Harness 水彩壁纸主题，支持本地换图、明暗外观与分区
 github:yonezukenish-alt/dsh-whale-skin
 ```
 
-启用后点击会话顶栏 **皮肤**。默认使用沉浸壁纸，另外提供清晰阅读和通透毛玻璃。无需单独安装其他主题。收录后也可在 dsh-market 的主题页搜索。
+桌面版在 **编辑** 右侧点击 **皮肤**，没有菜单栏时从会话顶栏或右上角打开。默认使用沉浸壁纸，另外提供清晰阅读和通透毛玻璃。无需单独安装其他主题。收录后也可在 dsh-market 的主题页搜索。
 
 ![深色与设置面板示意](docs/dark.webp)
 
@@ -28,10 +28,12 @@ github:yonezukenish-alt/dsh-whale-skin
 
 ## 更新说明
 
+0.2.2 将皮肤入口放到桌面菜单栏的编辑菜单右侧，支持方向键导航。
+
 0.2.1 让标题栏和正文共用连续的背景，移除空白会话的深色横带和皮肤按钮的常驻黑底。
 
 0.2.0 增加顶栏入口、分区对比度保护、图片失效回退和键盘操作。旧版用户的壁纸来源与裁切位置会保留，外观参数切换到新的沉浸预设。
 
 ## English
 
-Install with the GitHub identifier above. Open **皮肤** in the conversation header. The default preset preserves wallpaper detail and adds extra contrast behind text. See the [English guide](docs/DETAIL.md) for controls, local storage and network behavior.
+Install with the GitHub identifier above. Open **皮肤** next to **Edit**, or in the conversation header on the web. The default preset preserves wallpaper detail and adds extra contrast behind text. See the [English guide](docs/DETAIL.md) for controls, local storage and network behavior.

@@ -4,7 +4,7 @@ A watercolor background for DeepSeek Harness. The header and conversation share 
 
 ![Light theme example](light.webp)
 
-Open **皮肤** in the conversation header, or near the top right when the header is absent. Press Escape or click outside to close. The controls are in Chinese.
+Open **皮肤** next to **Edit** on desktop. When the menu is unavailable or too narrow, use the conversation header or the top right. Press Escape or click outside to close. The controls are in Chinese.
 
 - **沉浸壁纸** keeps the illustration visible with contrast protection on by default.
 - **清晰阅读** adds more coverage for long reads or busy photos.

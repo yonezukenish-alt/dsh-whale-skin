@@ -438,7 +438,7 @@ ${PBD} :is(textarea, input)::placeholder {
 #dsh-whale-skin-trigger:focus-visible { outline: 2px solid var(--wsk-accent); outline-offset: 1px; }
 #dsh-whale-skin-trigger[data-docked="false"] {
   position: fixed; top: max(48px, calc(var(--dsh-windows-titlebar-height, 40px) + 8px));
-  right: 16px; z-index: 1000;
+  right: 16px; z-index: 2100;
   box-shadow: none !important; text-shadow: 0 1px 2px var(--wsk-edge);
   transition: background-color .15s ease, color .15s ease;
 }
@@ -941,7 +941,8 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
       trigger.setAttribute('aria-controls', 'dsh-whale-skin-panel');
       trigger.setAttribute('aria-expanded', 'false');
       trigger.innerHTML = "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"2.5\" width=\"12\" height=\"11\" rx=\"2\"/><circle cx=\"5.5\" cy=\"6\" r=\"1\"/><path d=\"M2.5 11.5l3.2-3 2.4 2.1 2.6-2.6 2.8 3.5\"/></svg>";
-      trigger.querySelector('svg').setAttribute('aria-hidden', 'true');
+      const glyph = trigger.querySelector('svg');
+      glyph.setAttribute('aria-hidden', 'true');
       const label = document.createElement('span');
       label.textContent = '皮肤';
       trigger.appendChild(label);
@@ -964,7 +965,8 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
         const top = Math.max(8, Math.min(r.bottom + 8, window.innerHeight - 160));
         panel.style.top = Math.round(top) + 'px';
         panel.style.maxHeight = Math.max(0, window.innerHeight - top - 12) + 'px';
-        panel.style.left = Math.max(12, Math.min(r.right - panel.offsetWidth, window.innerWidth - panel.offsetWidth - 12)) + 'px';
+        const left = menu ? r.left : r.right - panel.offsetWidth;
+        panel.style.left = Math.max(12, Math.min(left, window.innerWidth - panel.offsetWidth - 12)) + 'px';
       }
 
       function setOpen(open, restoreFocus = false) {
@@ -979,21 +981,80 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
         else if (restoreFocus) trigger.focus({ preventScroll: true });
       }
 
-      // Reserve space in the actual header. Keep one control across session switches.
+      // DSH Desktop renders App and Edit in an open shadow tree. A sibling
+      // button inherits the caption's own layout, type, hover and no-drag rules.
       const seats = new Set();
-      let disposed = false;
+      let disposed = false, menu = null;
+      function menuKeys(e) {
+        if (e.target === trigger && e.key === 'ArrowDown') {
+          e.preventDefault();
+          setOpen(true);
+          panel.querySelector('.wsk-close')?.focus();
+          return;
+        }
+        if (!['ArrowLeft', 'ArrowRight'].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+        const items = [...menu.querySelectorAll(':scope > button[role="menuitem"]:enabled')];
+        const i = items.indexOf(e.target);
+        if (i < 0) return;
+        const next = items[(i + (e.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length];
+        // The built-in menu's own arrow handler only knows about its two items.
+        if (e.target !== trigger && next !== trigger) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(false);
+        e.target.tabIndex = -1;
+        next.tabIndex = 0;
+        next.focus({ preventScroll: true });
+      }
+      function leaveMenu() {
+        if (!menu) return;
+        menu.removeEventListener('keydown', menuKeys, true);
+        if (trigger.tabIndex === 0) {
+          const first = menu.querySelector('button[role="menuitem"]');
+          if (first) first.tabIndex = 0;
+        }
+        menu = null;
+      }
       function dock() {
         if (disposed) return;
+        const host = body.querySelector(':scope > [data-windows-menu]');
+        const bar = host?.shadowRoot?.querySelector('[role="menubar"]');
+        const edit = bar?.querySelectorAll(':scope > button[role="menuitem"]')[1];
+        const bounds = edit?.getBoundingClientRect();
+        const showMenu = bounds?.width && edit !== trigger && !document.documentElement.hasAttribute('data-fullscreen') &&
+          bounds.right + 64 < window.innerWidth - 144;
         const seat = [...seats].find(el => el.isConnected && !el.closest('[inert], [aria-hidden="true"]') &&
           el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
-        const target = seat || body;
+        const target = showMenu ? bar : seat || body;
         if (trigger.parentNode !== target) {
-          trigger.dataset.docked = String(!!seat);
-          target.appendChild(trigger);
+          leaveMenu();
+          if (showMenu) {
+            menu = bar;
+            trigger.dataset.docked = 'menu';
+            trigger.setAttribute('role', 'menuitem');
+            trigger.tabIndex = -1;
+            glyph.remove();
+            edit.after(trigger);
+            menu.addEventListener('keydown', menuKeys, true);
+          } else {
+            trigger.dataset.docked = String(!!seat);
+            trigger.removeAttribute('role');
+            trigger.tabIndex = 0;
+            if (!glyph.isConnected) trigger.prepend(glyph);
+            target.appendChild(trigger);
+          }
         }
         position();
       }
       const observer = new ResizeObserver(dock);
+      const captionChanges = new MutationObserver(records => {
+        if (records.some(r => r.type === 'attributes' || [...r.addedNodes, ...r.removedNodes]
+          .some(node => node.matches?.('[data-windows-menu]')))) dock();
+      });
+      captionChanges.observe(body, { childList: true });
+      captionChanges.observe(document.documentElement, {
+        attributes: true, attributeFilter: ['data-fullscreen', 'data-windows-titlebar', 'lang'],
+      });
       dock();
       const React = require('react');
       function HeaderSeat() {
@@ -1012,6 +1073,7 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
         name: slot, id: 'dsh-whale-skin', order: 20,
       }, HeaderSeat));
 
+      trigger.addEventListener('mousedown', e => { if (menu) e.preventDefault(); });
       trigger.addEventListener('click', e => {
         e.stopPropagation();
         setOpen(panel.dataset.open !== 'true');
@@ -1031,6 +1093,8 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
       window.addEventListener('resize', dock);
       return () => {
         disposed = true;
+        captionChanges.disconnect();
+        leaveMenu();
         observer.disconnect();
         if (typeof release === 'function') release();
         document.removeEventListener('pointerdown', outside, true);
