@@ -1,0 +1,6 @@
+node_modules/
+*.tgz
+*.log
+assets/background.png
+.DS_Store
+Thumbs.db
