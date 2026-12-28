@@ -1,6 +1,6 @@
 # Whale Wallpaper
 
-A watercolor background for DeepSeek Harness. The sidebar, header, conversation and composer use separate tints that follow the light or dark appearance.
+A watercolor background for DeepSeek Harness. The header and conversation share a continuous background with extra shading near the sidebar. The composer has its own tint. Both follow the light or dark appearance.
 
 ![Light theme example](light.webp)
 

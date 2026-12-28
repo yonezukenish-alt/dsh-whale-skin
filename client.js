@@ -189,10 +189,15 @@ ${scope('.wsk-note')} { font-size: 11.5px; color: ${p.sub} !important; opacity: 
       const dpbd = (suffix) => [`${HD} ${BD}${suffix || ""}`, `${HDB} ${BD}${suffix || ""}`].join(', ');
 
       const pct = (v) => `${Math.round(v * 10000) / 100}%`;
-      // Keep the artwork sharp while giving small labels an extra local tint.
+      // One uninterrupted wash across the window, including the Windows caption
+      // and the empty conversation header. Blend the rail tint in horizontally.
       const darkAlpha = s.protect ? Math.min(0.96, s.opacity + 0.16) : s.opacity;
-      const railTint = s.protect ? 0.29 : 0;
-      const readingTint = s.protect ? 0.19 : 0;
+      const wash = opacity => {
+        const mix = tint => 'color-mix(in srgb, var(--wsk-paper) ' +
+          pct(opacity + (1 - opacity) * tint) + ', transparent)';
+        if (!s.protect) return mix(0);
+        return 'linear-gradient(to right, ' + mix(0.29) + ' 0%, ' + mix(0.19) + ' min(32vw, 400px))';
+      };
       const composerAlpha = s.protect ? Math.max(s.opacity, 0.88) : s.opacity;
       const elevatedAlpha = Math.min(0.96, s.opacity + s.cardTint);
       const popoverAlpha = s.protect ? Math.max(s.opacity, 0.94) : Math.max(s.opacity, 0.85);
@@ -325,12 +330,12 @@ ${PBD}::after {
   z-index: -1 !important;
   pointer-events: none !important;
   opacity: 1 !important;
-  background: color-mix(in srgb, #fffaf1 ${pct(s.opacity)}, transparent) !important;
+  background: ${wash(s.opacity)} !important;
   -webkit-backdrop-filter: blur(${s.blur}px) saturate(${s.saturate / 100}) !important;
   backdrop-filter: blur(${s.blur}px) saturate(${s.saturate / 100}) !important;
 }
 ${dpbd('::after')} {
-  background: color-mix(in srgb, #101a2b ${pct(darkAlpha)}, transparent) !important;
+  background: ${wash(darkAlpha)} !important;
 }
 
 ${COLS} {
@@ -388,13 +393,12 @@ ${PBD} :is(pre, code, kbd, samp, pre *, code *, kbd *, samp *):not(.katex, .kate
   text-shadow: none;
 }
 
-${PBD} :is([data-pane="sidebar"], [data-slot="sidebar-column"], [class$="_sidebarCol"], [class*="_sidebarCol "],
-  [data-rightbar-col], [data-slot="rightbar-column"], [data-slot="top-strip"], [class$="_topStrip"], [class*="_topStrip "],
-  [data-dsh-header-band], [class$="_header"], [class*="_header "]) {
-  background-color: color-mix(in srgb, var(--wsk-paper) ${pct(railTint)}, transparent) !important;
+${PBD} :is([data-conversation-scroll], [data-dsh-header-band], header[data-window-drag]:has([data-conversation-header-leading])) {
+  background: transparent !important;
 }
-${PBD} [data-conversation-scroll] {
-  background-color: color-mix(in srgb, var(--wsk-paper) ${pct(readingTint)}, transparent) !important;
+${PBD} header[data-window-drag]:is([class$="_headerBlank"], [class*="_headerBlank "]) {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
 }
 ${PBD} :is([data-pane="sidebar"], [data-slot="sidebar-column"], [class*="_sidebarCol"], [data-rightbar-col],
   [data-slot="top-strip"], [data-dsh-header-band], [data-conversation-scroll], [data-dsh-claude-transcript]) {
@@ -434,8 +438,12 @@ ${PBD} :is(textarea, input)::placeholder {
 #dsh-whale-skin-trigger:focus-visible { outline: 2px solid var(--wsk-accent); outline-offset: 1px; }
 #dsh-whale-skin-trigger[data-docked="false"] {
   position: fixed; top: max(48px, calc(var(--dsh-windows-titlebar-height, 40px) + 8px));
-  right: 14px; z-index: 1000; background: var(--dsw-alias-bg-base, #fbf8f1) !important;
-  box-shadow: 0 1px 5px #0002;
+  right: 16px; z-index: 1000;
+  box-shadow: none !important; text-shadow: 0 1px 2px var(--wsk-edge);
+  transition: background-color .15s ease, color .15s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  #dsh-whale-skin-trigger[data-docked="false"] { transition: none; }
 }
 @media (max-width: 780px) {
   #dsh-whale-skin-trigger[data-docked="true"] { width: 28px; padding: 0; }

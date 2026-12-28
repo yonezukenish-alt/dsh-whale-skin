@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-skin",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Watercolor wallpapers for DeepSeek Harness with local image import, adaptive light and dark tinting and serif text.",
   "private": true,
   "type": "module",
