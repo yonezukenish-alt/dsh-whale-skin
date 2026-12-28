@@ -1,29 +1,31 @@
 # Whale Wallpaper
 
-A watercolor background for DeepSeek Harness. The header and conversation share a continuous background with extra shading near the sidebar. The composer has its own tint. Both follow the light or dark appearance.
+A watercolor whale stretches from the title bar to the conversation in DeepSeek Harness. Use the built-in illustration or choose your own photo. The theme follows DSH light and dark modes.
 
-![Immersive wallpaper in the DSH desktop app in dark mode](preview.webp)
+![Immersive wallpaper in dark mode](preview.webp)
 
-Open **皮肤** next to **Edit** on desktop. When the menu is unavailable or too narrow, use the conversation header or the top right. Press Escape or click outside to close. The controls are in Chinese.
+In the Chinese interface, each new session opens with a greeting and a small sunrise, sun or moon based on local time. Other languages keep the original headline.
 
-- **沉浸壁纸** keeps the illustration visible with contrast protection on by default.
-- **清晰阅读** adds more coverage for long reads or busy photos.
-- **通透毛玻璃** softens the image. Adjust opacity, blur, saturation and card tint independently.
+## Choose a preset
 
-![Desktop settings panel with the immersive preset, middle-right focal point and contrast protection selected](settings.webp)
+Open **皮肤** next to **Edit** on desktop. If the menu bar is hidden, look in the conversation header or at the top right.
 
-To match the screenshot, select **铺满** (cover) and the rightmost square in the middle row. Keep **文字与输入框对比度保护** on for extra contrast.
+- **沉浸壁纸 · Immersive** keeps the paper texture visible and adds contrast behind text and the composer. This is the default.
+- **通透毛玻璃 · Frosted glass** softens the details of busy photos.
+- **清晰阅读 · Reading** adds a more opaque background for long articles and code.
 
-Account and workspace details have been removed from both screenshots. The character in the bottom right comes from a separate plugin.
+![Wallpaper controls with the immersive preset selected](settings.webp)
 
-## Images and fonts
+## Use your own wallpaper
 
-Choose the built-in illustration, a local file or an HTTP(S) image URL. Select a focal point and cover, contain or stretch. If a saved image cannot load, the built-in illustration appears temporarily.
+1. Choose **本地上传** for a local image or **图片链接** for a URL.
+2. Choose **铺满** to fill the window and use the nine-point grid to keep your subject in view. Choose **完整** to show the entire image.
+3. Adjust opacity, blur, saturation and card tint. For busy backgrounds, keep **文字与输入框对比度保护** on to improve contrast.
 
-The UI prefers Noto Serif SC and code prefers Cascadia Mono. The plugin uses installed fonts and system fallbacks. It does not download fonts. Equations, terminal views and embedded editors may use their own fonts.
+Changes save automatically. Press Esc to close the panel or **恢复全部默认** to restore the built-in wallpaper and default settings.
 
-## Privacy and removal
+## Fonts and storage
 
-Preferences and image URLs are stored in localStorage. Local images are resized on device to a maximum edge of 2560 pixels and stored in IndexedDB. They are not uploaded. Remote images contact their host. Use trusted links without private tokens.
+The theme uses Noto Serif SC for text and Cascadia Mono for code when available. It falls back to system fonts without downloading anything.
 
-Reset restores the illustration without deleting your original file or clearing browser storage. Disabling the plugin removes the styles and retains preferences. Enable one wallpaper plugin at a time.
+Local images are compressed and stored on your device. The browser saves remote image URLs and contacts the image host. Avoid URLs containing private tokens. Disabling the plugin restores the original interface and keeps your preferences.

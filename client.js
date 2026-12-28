@@ -417,6 +417,24 @@ ${PBD} :is(textarea, input)::placeholder {
   opacity: 1;
 }
 
+${PBD} #root .wsk-greeting {
+  display: inline-block;
+  max-width: 100%;
+  font-size: min(1em, 6vw);
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: ${s.protect ? '0 1px 3px var(--wsk-edge)' : 'none'};
+}
+${PBD} #root .wsk-greeting > svg {
+  display: inline-block;
+  vertical-align: 0.58em;
+  margin-left: 0.08em;
+  color: #976325;
+  pointer-events: none;
+}
+${dpbd(' #root .wsk-greeting > svg')} { color: #ffda92; }
+
 /* Electron's title-bar drag area ignores CSS stacking order. */
 .wsk-header-seat, #dsh-whale-skin-trigger, #dsh-whale-skin-panel {
   -webkit-app-region: no-drag !important; app-region: no-drag !important;
@@ -931,6 +949,40 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
       return () => { unsub(); root.remove(); };
     }
 
+    // DSH composes headline layers outside-in. Yield to dedicated custom titles.
+    function mountGreeting(ctx) {
+      if (typeof ctx.slots.entries !== 'function') return;
+      const slot = 'conversation.hero.headline';
+      const id = 'dsh-whale-skin-greeting';
+      const known = new Set([id, 'account-greeting', 'claude-style-greeting']);
+      const React = require('react');
+      const chinese = () => /^zh(?:-|$)/i.test(document.documentElement.lang);
+      const watchLanguage = notify => {
+        const observer = new MutationObserver(notify);
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+        return () => observer.disconnect();
+      };
+      const sunrise = 'M2 17h20M7 21h10M6 17a6 6 0 0 1 12 0M12 3v4M3.5 8l2 2M20.5 8l-2 2';
+      const sun = 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M19 19l-1.5-1.5M5 19l1.5-1.5M19 5l-1.5 1.5';
+      const moon = 'M10 3a9 9 0 1 0 11 11A8 8 0 0 1 10 3ZM18 3v6M15 6h6';
+      function Greeting({ children }) {
+        const zh = React.useSyncExternalStore(watchLanguage, chinese);
+        const [hour] = React.useState(() => new Date().getHours());
+        if (!zh || ctx.slots.entries(slot).some(entry => !known.has(entry.options.id))) return children;
+        const [text, d] = hour < 5 || hour >= 23 ? ['夜深了，慢慢来', moon]
+          : hour < 11 ? ['早安，今天想做点什么？', sunrise]
+          : hour < 14 ? ['午安，想聊点什么？', sun]
+          : hour < 18 ? ['今天过得怎么样？', sun]
+          : ['晚上好，今天过得怎么样？', moon];
+        return React.createElement('span', { className: 'wsk-greeting' }, text,
+          React.createElement('svg', {
+            'aria-hidden': true, viewBox: '0 0 24 24', width: '0.56em', height: '0.56em',
+            fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round',
+          }, React.createElement('path', { d })));
+      }
+      return ctx.slots.inject(slot, () => ctx.slots.register({ name: slot, id, order: -20 }, Greeting));
+    }
+
     function mountFloating(body, store, ctx) {
       const trigger = document.createElement('button');
       trigger.id = 'dsh-whale-skin-trigger';
@@ -1131,11 +1183,13 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
           document.head.appendChild(styleEl);
 
           const cleanupFloating = mountFloating(body, store, ctx);
+          const releaseGreeting = mountGreeting(ctx);
           store.restoreWallpaper();
 
           return () => {
             if (paint) cancelAnimationFrame(paint);
             store.dispose();
+            if (typeof releaseGreeting === 'function') releaseGreeting();
             cleanupFloating();
             styleEl.remove();
             html.removeAttribute('data-dsh-whale-skin');

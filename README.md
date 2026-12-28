@@ -1,44 +1,49 @@
 <div align="center">
 
-<img src="icon.svg" width="64" alt="">
+<img src="icon.svg" width="64" alt="DeepSeek">
 
 # 大肥鱼背景皮肤 · Whale Wallpaper
 
-把水彩鲸鱼留在窗边，给对话留一页空白。
+**为 DeepSeek Harness 换上水彩鲸鱼，或用你喜欢的图片铺满整个窗口。**
 
-[中文说明](docs/DETAIL.zh.md) · [English guide](docs/DETAIL.md) · [查看完整设置界面](docs/settings.webp)
+[中文指南](docs/DETAIL.zh.md) · [English](docs/DETAIL.md) · [设置面板](docs/settings.webp)
 
 </div>
 
-![DeepSeek Harness 深色模式下的沉浸壁纸，水彩插画延伸至顶栏](docs/preview.webp)
+![沉浸壁纸 · 深色模式](docs/preview.webp)
 
-*DSH 桌面版实机截图 · 深色模式 · 沉浸壁纸。已隐去账号和工作区信息，右下角角色来自其他插件。*
+中文界面下，新会话会按当地时间换一句问候。早晨是日出，午后是太阳，入夜后是一弯月亮。
 
-## 调出图里的效果
+## 三种预设，一键切换
 
-点击桌面菜单栏 **编辑** 右侧的 **皮肤**，选择 **沉浸壁纸**。如果窗口没有菜单栏，可从会话顶栏或右上角打开。
+| 预设 | 效果 |
+| --- | --- |
+| **沉浸壁纸**（默认） | 保留插画的纸纹和笔触，在文字和输入框下方增加对比度。 |
+| **通透毛玻璃** | 柔化背景细节，适合色彩丰富的照片。 |
+| **清晰阅读** | 提高底色不透明度，适合读长文、看代码。 |
 
-![皮肤设置指南，标出预设、九宫格焦点和文字对比度开关](docs/guide.webp)
+## 安装与使用
 
-想换一张自己的画？点 **本地上传**，再用九宫格选出希望保留的部分。读长文时，切到 **清晰阅读** 可以压暗深色模式下的背景。喜欢柔和一点的画面，可以试试 **通透毛玻璃**。
-
-## 安装
-
-适用于 DSH 0.4.x，最低版本为 0.4.0-rc.1。可在支持 GitHub 来源的插件管理器中使用以下安装标识。
+适用于 DSH 0.4.x，最低版本为 0.4.0-rc.1。在支持 GitHub 来源的插件管理器中输入以下安装标识。
 
 ```text
 github:yonezukenish-alt/dsh-whale-skin
 ```
 
-明暗外观跟随 DSH，无需单独安装其他主题。设置面板为中文。
+启用后，点击桌面菜单栏 **编辑** 右侧的 **皮肤**。没有菜单栏时，从会话顶栏或窗口右上角打开。
 
-## 字体和隐私
+![选择预设、调整壁纸构图和文字对比度](docs/guide.webp)
 
-界面和正文优先使用 Noto Serif SC，代码优先使用 Cascadia Mono，未安装时使用系统后备字体。插件不下载字体，也不读取会话内容。
+- **换壁纸**　选择内置插画、本地图片或图片链接。用九宫格指定裁切时要保留的位置。
+- **调质感**　明暗外观跟随 DSH。玻璃不透明度、模糊、饱和度和卡片底色可单独调整。
+- **看代码**　界面和正文优先使用 Noto Serif SC，代码优先使用 Cascadia Mono。缺少字体时自动使用系统字体。
 
-本地图片在设备内压缩并存入 IndexedDB。选择网络图片时浏览器会访问图片所在网站，地址保存在 localStorage，请勿使用带有私密令牌的链接。停用后恢复界面并保留偏好。
+本地图片只保存在当前设备。使用网络图片时，浏览器会访问图片所在的网站。[了解图片存储与设置](docs/DETAIL.zh.md)
 
-## 更新说明
+<details>
+<summary>更新记录</summary>
+
+0.2.3 新增分时中文问候和日月图标。使用自定义标题插件时，优先显示自定义标题。
 
 0.2.2 将皮肤入口放到桌面菜单栏的编辑菜单右侧，支持方向键导航。
 
@@ -46,6 +51,4 @@ github:yonezukenish-alt/dsh-whale-skin
 
 0.2.0 增加顶栏入口、分区对比度保护、图片失效回退和键盘操作。旧版用户的壁纸来源与裁切位置会保留，外观参数切换到新的沉浸预设。
 
-## English
-
-Install with the GitHub identifier above. Open **皮肤** next to **Edit**, or in the conversation header on the web. The default preset preserves wallpaper detail and adds extra contrast behind text. See the [English guide](docs/DETAIL.md) for controls, local storage and network behavior.
+</details>
