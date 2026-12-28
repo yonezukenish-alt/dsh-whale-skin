@@ -1,7 +1,7 @@
 {
   "name": "dsh-whale-skin",
-  "version": "0.2.4",
-  "description": "Custom wallpaper and frosted glass theme for DeepSeek Harness. Use the watercolor whale skin, a local image or a URL as your chat background, adjust opacity and blur, or switch to reading mode.",
+  "version": "0.3.0",
+  "description": "Custom wallpaper and chat composer skin for DeepSeek Harness with six presets, separate wallpaper and composer opacity/blur controls, and clean typography.",
   "private": true,
   "type": "module",
   "icon": "./icon.svg",
@@ -37,6 +37,9 @@
       "immediately": true,
       "inject": []
     }
+  },
+  "scripts": {
+    "test": "node --test tests/client.test.mjs"
   },
   "repository": {
     "type": "git",

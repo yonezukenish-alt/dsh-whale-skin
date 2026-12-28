@@ -1,31 +1,118 @@
 window.__ModuleLoader__.load({
   id: 'dsh-whale-skin',
   factory(require) {
-    const SETTINGS_KEY = 'dsh-whale-skin:settings:v6';
-    const PREVIOUS_KEY = 'dsh-whale-skin:settings:v5';
+    const SETTINGS_KEY = 'dsh-whale-skin:settings:v9';
+    const PREVIOUS_KEYS = ['dsh-whale-skin:settings:v8', 'dsh-whale-skin:settings:v7', 'dsh-whale-skin:settings:v6'];
     const DB_NAME = 'dsh-whale-skin';
     const DB_STORE = 'kv';
     const DB_WALL_KEY = 'custom-wallpaper';
     const BUILTIN_WALLPAPER = new URL('/plugins/dsh-whale-skin/assets/background.webp', window.location.origin).href;
 
-    const TEXT_FONT = '"Noto Serif SC", "Songti SC", SimSun, Georgia, serif';
-    const CODE_FONT = '"Cascadia Mono", Consolas, ui-monospace, monospace';
-    const IMMERSIVE = { opacity: 0.52, blur: 1, saturate: 108, cardTint: 0.16, hairline: true, protect: true };
+    const TEXT_FONT = '"Claude Style Inter", Inter, MiSans, "Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif';
+    const CODE_FONT = '"JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace';
+    const IMMERSIVE = {
+      labelKey: 'presetImmerse',
+      v: { opacity: 0.58, blur: 0, saturate: 115, contrast: 108, cardTint: 0.14, veilOpacity: 0.28, veilColor: '#101d31' },
+    };
+    const BLUE_MOOD = {
+      labelKey: 'presetBlue',
+      v: {
+        opacity: 0.58, blur: 3, saturate: 126, contrast: 112, cardTint: 0.14, veilOpacity: 0.36, veilColor: '#0c1e42',
+        composerOpacity: 0.48, composerBlur: 0, composerShadow: 0.42, composerColor: '#0d1d38',
+      },
+    };
 
     const DEFAULTS = {
-      ...IMMERSIVE,
+      ...IMMERSIVE.v,
+      hairline: true,
+      protect: true,
       fit: 'cover',
       posX: 100,
       posY: 50,
       source: 'builtin',
       url: '',
+      composerOpacity: 0.48,
+      composerBlur: 0,
+      composerEdge: 0.24,
+      composerRadius: 14,
+      composerShadow: 0.36,
+      composerColor: '#101d31',
     };
 
     const PRESETS = [
-      { id: 'read', name: '清晰阅读', v: { opacity: 0.88, blur: 8, saturate: 105, cardTint: 0.14 } },
-      { id: 'glass', name: '通透毛玻璃', v: { opacity: 0.72, blur: 5, saturate: 115, cardTint: 0.1 } },
-      { id: 'immerse', name: '沉浸壁纸', v: IMMERSIVE },
+      IMMERSIVE,
+      BLUE_MOOD,
+      { labelKey: 'presetGlass', v: { opacity: 0.74, blur: 8, saturate: 125, contrast: 105, cardTint: 0.12, veilOpacity: 0.32, veilColor: '#1b2a41', composerOpacity: 0.5, composerBlur: 14, composerShadow: 0.32, composerColor: '#162946' } },
+      { labelKey: 'presetMidnight', v: { opacity: 0.8, blur: 1, saturate: 120, contrast: 112, cardTint: 0.12, veilOpacity: 0.44, veilColor: '#070f1e', composerOpacity: 0.56, composerBlur: 4, composerShadow: 0.5, composerColor: '#0a1528' } },
+      { labelKey: 'presetPaper', v: { opacity: 0.78, blur: 2, saturate: 106, contrast: 102, cardTint: 0.16, veilOpacity: 0.42, veilColor: '#2b4a73', composerOpacity: 0.76, composerBlur: 4, composerShadow: 0.2, composerColor: '#1b2d47' } },
+      { labelKey: 'presetRead', v: { opacity: 0.9, blur: 2, saturate: 104, contrast: 100, cardTint: 0.14, veilOpacity: 0.56, veilColor: '#101d31', composerOpacity: 0.88, composerBlur: 0, composerShadow: 0.24, composerColor: '#101d31' } },
     ];
+
+    const COMPOSER_PRESETS = [
+      { labelKey: 'cpClear', v: { composerOpacity: 0.48, composerBlur: 0, composerShadow: 0.36, composerColor: '#101d31' } },
+      { labelKey: 'cpMist', v: { composerOpacity: 0.6, composerBlur: 10, composerShadow: 0.38, composerColor: '#162946' } },
+      { labelKey: 'cpBare', v: { composerOpacity: 0.26, composerBlur: 0, composerShadow: 0.48, composerColor: '#0b1524' } },
+    ];
+
+    const MESSAGES = {
+      zh: {
+        title: '背景皮肤', subtitle: '壁纸与输入框个性化', closeTitle: '收起',
+        presetImmerse: '原画通透', presetBlue: '朦胧蓝调', presetGlass: '毛玻璃拟态', presetMidnight: '暗夜沉浸', presetPaper: '奶油纸感', presetRead: '清晰阅读',
+        secWallpaper: '壁纸', secFit: '画面适配', secComposer: '聊天输入框', secWallTone: '壁纸色调与质感', secWallFeel: '壁纸质感（遮罩与色彩）', secDetails: '界面细节',
+        srcBuiltin: '默认插画', srcUpload: '本地上传', srcUrl: '图片链接',
+        urlPlaceholder: '粘贴图片链接 https://…', urlAria: '图片链接', apply: '应用',
+        stCompressing: '正在压缩并导入图片…', stUploadOk: '已应用本地上传图片（已保存在本机）',
+        stTesting: '正在测试图片链接…', stUrlOk: '已应用链接壁纸', stNeedUrl: '请先输入图片链接',
+        stSaved: '自动保存于本机', stUnsaved: '未保存，请检查浏览器存储',
+        tagBuiltin: '当前：默认插画', tagUpload: '当前：本地上传图片', tagUrl: '当前：自定义链接壁纸', tagLoading: '正在载入壁纸…',
+        warnFallback: '壁纸加载失败，已临时显示默认插画。',
+        fitCover: '铺满', fitContain: '完整', fitStretch: '拉伸', posLabel: '焦点',
+        cpClear: '清透原色', cpMist: '柔和薄雾', cpBare: '极薄透底',
+        composerColorLabel: '输入框底色色调', veilColorLabel: '遮罩色调（深色）', offText: '关闭',
+        slComposerOpacity: '输入框底色浓度', slComposerBlur: '输入框模糊（0 = 无磨砂）', slComposerEdge: '输入框描边亮度',
+        slComposerRadius: '输入框圆角', slComposerShadow: '输入框投影强度', slVeilOpacity: '壁纸遮罩浓度（越低越通透）',
+        slBlur: '壁纸模糊', slSaturate: '壁纸饱和度', slContrast: '壁纸对比度', slOpacity: '卡片不透明度', slCardTint: '卡片底色浓度',
+        hairlineLabel: '玻璃边缘高光细描边', protectLabel: '文字与输入框对比度保护',
+        reset: '恢复全部默认', triggerLabel: '皮肤', triggerTitle: '背景皮肤',
+        errTimeout: '图片加载超时', errCancelled: '已取消更换壁纸', errNotImage: '链接不是有效图片', errLoadImg: '无法加载这张图片',
+        errPickImage: '请选择图片文件', errTooBig: '请选择不超过 32 MB 的图片', errDecode: '无法解析该图片',
+        errBadSize: '图片尺寸无效', errCompress: '图片压缩失败', errBadUrl: '请输入有效的 HTTP(S) 图片链接，请勿包含登录信息',
+        errImport: '图片导入失败', errApply: '链接壁纸应用失败',
+      },
+      en: {
+        title: 'Wallpaper & Skin', subtitle: 'Wallpaper and composer appearance', closeTitle: 'Close',
+        presetImmerse: 'Vivid', presetBlue: 'Blue Mood', presetGlass: 'Glassmorphism', presetMidnight: 'Midnight', presetPaper: 'Soft Paper', presetRead: 'Reading',
+        secWallpaper: 'Wallpaper', secFit: 'Fit & focus', secComposer: 'Composer', secWallTone: 'Wallpaper tone & cards', secWallFeel: 'Wallpaper texture & color', secDetails: 'Details',
+        srcBuiltin: 'Built-in', srcUpload: 'Upload', srcUrl: 'Image URL',
+        urlPlaceholder: 'Paste image URL https://…', urlAria: 'Image URL', apply: 'Apply',
+        stCompressing: 'Compressing and importing image…', stUploadOk: 'Uploaded image applied (saved on this device)',
+        stTesting: 'Checking image URL…', stUrlOk: 'URL wallpaper applied', stNeedUrl: 'Enter an image URL first',
+        stSaved: 'Saved automatically on this device', stUnsaved: 'Not saved; check browser storage',
+        tagBuiltin: 'Built-in watercolor wallpaper', tagUpload: 'Uploaded image', tagUrl: 'Custom URL wallpaper', tagLoading: 'Loading wallpaper…',
+        warnFallback: 'Wallpaper failed to load; showing built-in art temporarily.',
+        fitCover: 'Fill', fitContain: 'Fit', fitStretch: 'Stretch', posLabel: 'Focus',
+        cpClear: 'Clear', cpMist: 'Mist', cpBare: 'Minimal',
+        composerColorLabel: 'Composer tint color', veilColorLabel: 'Veil tint (dark mode)', offText: 'Off',
+        slComposerOpacity: 'Composer fill opacity', slComposerBlur: 'Composer blur (0 = none)', slComposerEdge: 'Composer rim brightness',
+        slComposerRadius: 'Composer corner radius', slComposerShadow: 'Composer shadow', slVeilOpacity: 'Wallpaper veil (lower = clearer)',
+        slBlur: 'Wallpaper blur', slSaturate: 'Wallpaper saturation', slContrast: 'Wallpaper contrast', slOpacity: 'Card opacity', slCardTint: 'Card tint density',
+        hairlineLabel: 'Glass rim highlight', protectLabel: 'Text and composer contrast guard',
+        reset: 'Reset to defaults', triggerLabel: 'Skin', triggerTitle: 'Wallpaper & Skin',
+        errTimeout: 'Image load timed out', errCancelled: 'Wallpaper change cancelled', errNotImage: 'URL is not a valid image', errLoadImg: 'Could not load this image',
+        errPickImage: 'Please choose an image file', errTooBig: 'Please choose an image under 32 MB', errDecode: 'Could not decode this image',
+        errBadSize: 'Invalid image dimensions', errCompress: 'Image compression failed', errBadUrl: 'Enter a valid HTTP(S) image URL without credentials',
+        errImport: 'Image import failed', errApply: 'Could not apply URL wallpaper',
+      },
+    };
+
+    function currentLang() {
+      return /^zh(?:-|$)/i.test(document.documentElement.lang || '') ? 'zh' : 'en';
+    }
+
+    function t(key) {
+      const lang = currentLang();
+      return (MESSAGES[lang] && MESSAGES[lang][key]) || MESSAGES.zh[key] || key;
+    }
 
     function clamp(v, min, max, fallback) {
       const n = Number(v);
@@ -37,6 +124,8 @@ window.__ModuleLoader__.load({
       try {
         const url = new URL(value);
         if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.href.length > 2048) return '';
+        const host = url.hostname.replace(/^\[|\]$/g, '');
+        if (/^169\.254\.\d{1,3}\.\d{1,3}$/.test(host) || host === '0.0.0.0' || host === '0') return '';
         return url.href;
       } catch { return ''; }
     }
@@ -46,7 +135,18 @@ window.__ModuleLoader__.load({
       s.opacity = clamp(s.opacity, 0.15, 0.96, DEFAULTS.opacity);
       s.blur = clamp(s.blur, 0, 40, DEFAULTS.blur);
       s.saturate = clamp(s.saturate, 80, 180, DEFAULTS.saturate);
+      s.contrast = clamp(s.contrast, 80, 140, DEFAULTS.contrast);
       s.cardTint = clamp(s.cardTint, 0, 0.4, DEFAULTS.cardTint);
+      s.composerOpacity = clamp(s.composerOpacity, 0, 0.95, DEFAULTS.composerOpacity);
+      s.composerBlur = clamp(s.composerBlur, 0, 40, DEFAULTS.composerBlur);
+      s.composerEdge = clamp(s.composerEdge, 0, 0.8, DEFAULTS.composerEdge);
+      s.composerRadius = clamp(s.composerRadius, 0, 28, DEFAULTS.composerRadius);
+      s.composerShadow = clamp(s.composerShadow, 0, 0.85, DEFAULTS.composerShadow);
+      s.composerColor = typeof s.composerColor === 'string' && /^#[0-9a-f]{6}$/i.test(s.composerColor)
+        ? s.composerColor.toLowerCase() : DEFAULTS.composerColor;
+      s.veilOpacity = clamp(s.veilOpacity, 0, 0.85, DEFAULTS.veilOpacity);
+      s.veilColor = typeof s.veilColor === 'string' && /^#[0-9a-f]{6}$/i.test(s.veilColor)
+        ? s.veilColor.toLowerCase() : DEFAULTS.veilColor;
       s.fit = ['cover', 'contain', 'stretch'].includes(s.fit) ? s.fit : DEFAULTS.fit;
       s.posX = clamp(s.posX, 0, 100, DEFAULTS.posX);
       s.posY = clamp(s.posY, 0, 100, DEFAULTS.posY);
@@ -63,10 +163,12 @@ window.__ModuleLoader__.load({
         const cur = localStorage.getItem(SETTINGS_KEY);
         if (cur) return sanitize(JSON.parse(cur));
         // Keep the existing wallpaper and crop, with fresh appearance defaults.
-        const previous = localStorage.getItem(PREVIOUS_KEY);
-        if (previous) {
-          const { source, url, fit, posX, posY } = sanitize(JSON.parse(previous));
-          return { ...DEFAULTS, source, url, fit, posX, posY };
+        for (const key of PREVIOUS_KEYS) {
+          const previous = localStorage.getItem(key);
+          if (previous) {
+            const { source, url, fit, posX, posY } = sanitize(JSON.parse(previous));
+            return { ...DEFAULTS, ...BLUE_MOOD.v, source, url, fit, posX, posY };
+          }
         }
       } catch {}
       return { ...DEFAULTS };
@@ -130,6 +232,8 @@ ${scope('.wsk-subtitle')} { font-size: 11px; color: ${p.sub} !important; margin-
 ${scope('.wsk-close')} { border: 0; background: transparent !important; color: ${p.sub} !important; cursor: pointer; font-size: 16px; padding: 0 3px; line-height: 1.2; font-family: ${TEXT_FONT} !important; }
 ${scope('.wsk-close:hover')} { color: ${p.accent} !important; }
 ${scope('.wsk-presets')} { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+${scope('.wsk-color-grid')} { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+${scope('input[type="color"]')} { width: 100%; height: 28px; padding: 2px; border: 1px solid ${p.border} !important; border-radius: 7px; background: ${p.inputBg} !important; cursor: pointer; }
 ${scope('.wsk-btn')} {
   min-height: 28px; padding: 4px 8px; border-radius: 8px;
   border: 1px solid ${p.border} !important;
@@ -162,7 +266,7 @@ ${scope('.wsk-pos-label')} { font-size: 11px; color: ${p.sub} !important; }
 ${scope('.wsk-grid')} { display: grid; grid-template-columns: repeat(3, 10px); grid-template-rows: repeat(3, 10px); gap: 3px; padding: 4px; border-radius: 8px; background: ${p.segBg} !important; }
 ${scope('.wsk-grid button')} { padding: 0; border: 0; border-radius: 3px; background: ${p.gridDot} !important; cursor: pointer; }
 ${scope('.wsk-grid button[data-active="true"]')} { background: ${p.accent} !important; }
-${scope('.ws-row')} { margin: 8px 0; }
+${scope('.ws-row')} { margin: 8px 0; content-visibility: auto; contain-intrinsic-size: auto 46px; }
 ${scope('.ws-label')} { display: flex; justify-content: space-between; margin-bottom: 3px; font-size: 12px; }
 ${scope('.ws-label span')} { color: ${p.ink} !important; }
 ${scope('.ws-label .ws-val')} { color: ${p.sub} !important; font-variant-numeric: tabular-nums; font-size: 12px; }
@@ -182,41 +286,57 @@ ${scope('.wsk-note')} { font-size: 11.5px; color: ${p.sub} !important; opacity: 
 
     function buildCss(s, wallUrl) {
       const H = 'html:root[data-dsh-whale-skin="1"]';
-      const HD = 'html[data-dsh-whale-skin="1"][data-ds-theme-source="dark"]';
-      const HDB = 'html[data-dsh-whale-skin="1"]:has(body[data-ds-dark-theme])';
-      const BD = 'body[data-we-wallpaper]:is([data-dsh-claude-style], body)';
+      const HD = 'html[data-dsh-whale-skin="1"][data-dsh-whale-dark][data-dsh-whale-dark]';
+      const BD = 'body[data-we-wallpaper][data-we-wallpaper][data-we-wallpaper]';
+      const LBD = `${H} body[data-we-wallpaper][data-we-wallpaper][data-we-wallpaper]:not([data-ds-dark-theme])`;
       const PBD = `${H} ${BD}`;
-      const dpbd = (suffix) => [`${HD} ${BD}${suffix || ""}`, `${HDB} ${BD}${suffix || ""}`].join(', ');
+      const dpbd = (suffix) => `${HD} ${BD}${suffix || ""}`;
 
       const pct = (v) => `${Math.round(v * 10000) / 100}%`;
       // One uninterrupted wash across the window, including the Windows caption
       // and the empty conversation header. Blend the rail tint in horizontally.
-      const darkAlpha = s.protect ? Math.min(0.96, s.opacity + 0.16) : s.opacity;
-      const wash = opacity => {
-        const mix = tint => 'color-mix(in srgb, var(--wsk-paper) ' +
-          pct(opacity + (1 - opacity) * tint) + ', transparent)';
-        if (!s.protect) return mix(0);
-        return 'linear-gradient(to right, ' + mix(0.29) + ' 0%, ' + mix(0.19) + ' min(32vw, 400px))';
-      };
-      const composerAlpha = s.protect ? Math.max(s.opacity, 0.88) : s.opacity;
+      const clampAlpha = (v) => Math.min(0.85, Math.max(0, v));
+      const wash = opacity => `color-mix(in srgb, var(--wsk-paper) ${pct(opacity)}, transparent)`;
+      const veilGradient = wash(clampAlpha(s.veilOpacity));
+      const darkVeilGradient = wash(clampAlpha(Math.max(s.veilOpacity, 0.3)));
+      const darkBright = (Math.min(0.84, Math.max(0.52, 0.72 + (s.veilOpacity - 0.36) * 0.32))).toFixed(3);
+      const filters = [];
+      if (s.blur > 0) filters.push(`blur(${s.blur}px)`);
+      if (s.saturate !== 100) filters.push(`saturate(${s.saturate / 100})`);
+      if (s.contrast !== 100) filters.push(`contrast(${s.contrast / 100})`);
+      const wallFilter = filters.length ? filters.join(' ') : 'none';
+      const darkWallFilter = [...filters, `brightness(${darkBright})`].join(' ');
+      const composerAlpha = s.composerOpacity;
+      const composerBlurCss = s.composerBlur > 0 ? `blur(${s.composerBlur}px) saturate(125%)` : 'none';
+      const composerRimLight = s.hairline ? `rgba(168,206,255,${s.composerEdge})` : 'transparent';
+      const composerRimWarm = s.hairline ? `rgba(40,64,100,${s.composerEdge})` : 'transparent';
+      const composerShadowCss = `0 10px 32px rgba(4,10,22,${s.composerShadow}), inset 0 1px 0 rgba(168,206,255,${(s.composerEdge * 0.7).toFixed(3)})`;
+      const composerTextGuard = s.protect
+        ? '0 1px 3px rgba(4,11,24,0.85), 0 0 6px rgba(4,11,24,0.5)'
+        : 'none';
       const elevatedAlpha = Math.min(0.96, s.opacity + s.cardTint);
-      const popoverAlpha = s.protect ? Math.max(s.opacity, 0.94) : Math.max(s.opacity, 0.85);
-      const codeAlpha = s.protect ? Math.max(s.opacity, 0.84) : s.opacity;
+      const popoverAlpha = s.protect ? Math.max(s.opacity, 0.92) : Math.max(s.opacity, 0.85);
+      const codeAlpha = s.protect ? Math.max(s.opacity, 0.76) : s.opacity;
 
       const COLS = [
         'aside',
         '[class$="_sidebarCol"]', '[class*="_sidebarCol "]',
         '[class$="_centerCol"]', '[class*="_centerCol "]',
         '[class$="_rightbarCol"]', '[class*="_rightbarCol "]',
-        '[data-pane="sidebar"]', '[data-pane="conversation"]', '[data-rightbar-col]',
+        '[data-pane="sidebar"]', '[data-slot="sidebar"]', '[data-dsh-claude-part~="sidebar-root"]',
+        'span[style*="--dsw-specific-sidebar-fill"]', '[data-pane="conversation"]', '[data-rightbar-col]',
         '[data-slot="sidebar-column"]', '[data-slot="center-column"]', '[data-slot="rightbar-column"]',
-        '[data-slot="top-strip"]', '[class$="_topStrip"]', '[class*="_topStrip "]',
+        '.dshDesktopSidebarSurface',
+        '[data-dsh-claude-holds~="sidebar-column"]', '[data-dsh-claude-holds~="center-column"]',
+        '[data-dsh-claude-holds~="rightbar-column"]', '[data-dsh-claude-holds~="conversation-scroll"]',
+        '[data-windows-menu]', '[data-slot="top-strip"]', '[class$="_topStrip"]', '[class*="_topStrip "]',
         '[data-composer-seat]', '[class$="_composerSeat"]', '[class*="_composerSeat "]',
         '[class$="_inputArea"]', '[class*="_inputArea "]',
         '[class$="_composerArea"]', '[class*="_composerArea "]', '[class$="_composerWrap"]', '[class*="_composerWrap "]',
         '[class$="_bottomArea"]', '[class*="_bottomArea "]', '[class$="_footerBar"]', '[class*="_footerBar "]',
         '[class$="_taskDock"]', '[class*="_taskDock "]', '[data-chat-running]', '[data-chat-running] > div',
-        '[class$="_header"]', '[class*="_header "]'
+        '[class$="_header"]', '[class*="_header "]',
+        '[data-slot="conversation-header"]', '[data-slot="hero-header"]'
       ].map((sel) => `${PBD} :is(${sel})`).join(',');
 
       const PSEUDO = [
@@ -226,7 +346,9 @@ ${scope('.wsk-note')} { font-size: 11.5px; color: ${p.sub} !important; opacity: 
         '[data-phase="active"] [data-composer-seat]::after',
         '[data-content-phase="active"] [data-composer-seat]::after',
         '[data-dsh-claude-transcript] [data-composer-seat]::before',
-        '[data-dsh-claude-transcript] [data-composer-seat]::after'
+        '[data-dsh-claude-transcript] [data-composer-seat]::after',
+        '[data-dsh-claude-holds~="sidebar-column"]::before',
+        '[data-side="sidebar"]::before'
       ].map((sel) => `${PBD} ${sel}`).join(',');
 
       const CARD_SEL = [
@@ -238,7 +360,7 @@ ${scope('.wsk-note')} { font-size: 11.5px; color: ${p.sub} !important; opacity: 
         '[data-dsh-claude-account-menu]', '[data-dsh-claude-more-menu]', '[data-dsh-claude-hero-menu]', '.dsh-claude-account-popover'
       ].map((sel) => dpbd(` ${sel}`)).join(', ');
 
-      const POP_SEL = '[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.dsh-claude-workshop-dialog,.dsh-claude-search-dialog';
+      const POP_SEL = '[role="dialog"]:not(#dsh-whale-skin-panel),[role="alertdialog"],[role="menu"],[role="listbox"],.dsh-claude-workshop-dialog,.dsh-claude-search-dialog';
 
       const lightPanel = {
         ink: '#292524', sub: '#575046', accent: '#355a83', border: 'rgba(90,72,50,0.16)',
@@ -254,17 +376,14 @@ ${scope('.wsk-note')} { font-size: 11.5px; color: ${p.sub} !important; opacity: 
       return `
 ${H} {
   background-color: #f7f1e3 !important;
-  background-image: ${cssUrl(wallUrl)} !important;
-  background-repeat: no-repeat !important;
-  background-size: ${s.fit === 'stretch' ? '100% 100%' : s.fit} !important;
-  background-position: ${s.posX}% ${s.posY}% !important;
-  background-attachment: fixed !important;
+  background-image: none !important;
 }
-${HD}, ${HDB} { background-color: #191919 !important; }
+${HD} { background-color: #191919 !important; }
 
-${PBD}, ${PBD} #root {
+${PBD}, ${PBD} #root, ${PBD} > [data-windows-menu] {
   background-color: transparent !important;
   background-image: none !important;
+  box-shadow: none !important;
 }
 
 ${PBD} {
@@ -273,9 +392,16 @@ ${PBD} {
   --dsw-font-family-brand: ${TEXT_FONT} !important;
   --dsh-font-family-text: ${TEXT_FONT} !important;
   --dsh-font-family-text-default: ${TEXT_FONT} !important;
+  --dsh-claude-font-ui: ${TEXT_FONT} !important;
+  --dsh-claude-font-serif: ${TEXT_FONT} !important;
+  --dsh-claude-font-prose: ${TEXT_FONT} !important;
+  --dsh-claude-font-brand: ${TEXT_FONT} !important;
+  --dsh-claude-input-font-family: ${TEXT_FONT} !important;
   --ds-font-family-code: ${CODE_FONT} !important;
   --dsh-font-family-code: ${CODE_FONT} !important;
   --dsh-font-family-code-default: ${CODE_FONT} !important;
+  --dsh-claude-font-code: ${CODE_FONT} !important;
+  --dsh-claude-mono-font: ${CODE_FONT} !important;
   --dsw-font-markdown-code-font-family: ${CODE_FONT} !important;
   --dsw-font-markdown-code-block-font-family: ${CODE_FONT} !important;
   --dsw-font-markdown-code-block-small-font-family: ${CODE_FONT} !important;
@@ -291,6 +417,8 @@ ${PBD} {
   --dsw-alias-label-dimmed: #263244 !important;
   --dsw-alias-label-primary-dimmed: #1d2839 !important;
   --wsk-paper: #fffaf1;
+  --dsw-specific-sidebar-fill: transparent !important;
+  --dsh-claude-sidebar-canvas: transparent !important;
   --wsk-edge: rgba(255,252,246,.78);
   --wsk-accent: #34567d;
   --dsw-specific-sidebar-fill: transparent !important;
@@ -312,35 +440,77 @@ ${dpbd('')} {
   --dsw-alias-label-caption: #e4ecf9 !important;
   --dsw-alias-label-dimmed: #e4ecf9 !important;
   --dsw-alias-label-primary-dimmed: #f2f5fc !important;
-  --wsk-paper: #101a2b;
+  --wsk-paper: ${s.veilColor};
+  --dsw-specific-sidebar-fill: transparent !important;
+  --dsh-claude-sidebar-canvas: transparent !important;
   --wsk-edge: rgba(5,13,28,.88);
   --wsk-accent: #bed9ff;
-  --dsw-specific-input-major: color-mix(in srgb, #2c2a27 ${pct(composerAlpha)}, transparent) !important;
-  --dsw-specific-bubble: color-mix(in srgb, #2b2926 ${pct(Math.max(elevatedAlpha, 0.78))}, transparent) !important;
-  --dsw-alias-markdown-code-block: color-mix(in srgb, #1e1d1b ${pct(codeAlpha)}, transparent) !important;
-  --dsw-alias-markdown-code-block-banner: color-mix(in srgb, #1e1d1b ${pct(codeAlpha)}, transparent) !important;
-  --dsw-alias-markdown-inline-code: color-mix(in srgb, #1e1d1b ${pct(codeAlpha)}, transparent) !important;
+  --dsw-specific-input-major: color-mix(in srgb, ${s.composerColor} ${pct(composerAlpha)}, transparent) !important;
+  --dsw-alias-button-elevated-fill: color-mix(in srgb, ${s.composerColor} 88%, transparent) !important;
+  --dsw-alias-button-floating-fill: color-mix(in srgb, ${s.composerColor} 88%, transparent) !important;
+  --dsw-specific-bubble: color-mix(in srgb, #1a2a42 ${pct(Math.max(elevatedAlpha, 0.58))}, transparent) !important;
+  --dsw-alias-markdown-code-block: color-mix(in srgb, #122036 ${pct(codeAlpha)}, transparent) !important;
+  --dsw-alias-markdown-code-block-banner: color-mix(in srgb, #122036 ${pct(codeAlpha)}, transparent) !important;
+  --dsw-alias-markdown-inline-code: color-mix(in srgb, #122036 ${pct(codeAlpha)}, transparent) !important;
 }
 
-/* Single unified frosted sheet: high specificity beats dsh-claude-style native wallpaper veil */
+/* Static GPU wallpaper layer: filter computed once, never re-blurred on scroll */
+${PBD}::before {
+  content: "" !important;
+  position: fixed !important;
+  inset: ${s.blur > 0 ? '-32px' : '0'} !important;
+  z-index: -2 !important;
+  pointer-events: none !important;
+  display: block !important;
+  background-color: #101b2c !important;
+  background-image: ${cssUrl(wallUrl)} !important;
+  background-repeat: no-repeat !important;
+  background-size: ${s.fit === 'stretch' ? '100% 100%' : s.fit} !important;
+  background-position: ${s.posX}% ${s.posY}% !important;
+  background-attachment: scroll !important;
+  filter: ${wallFilter} !important;
+  -webkit-filter: ${wallFilter} !important;
+  transform: translate3d(0, 0, 0) !important;
+  opacity: 1 !important;
+}
+${dpbd('::before')} {
+  filter: ${darkWallFilter} !important;
+  -webkit-filter: ${darkWallFilter} !important;
+}
+
 ${PBD}::after {
   content: "" !important;
   position: fixed !important;
   inset: 0 !important;
   z-index: -1 !important;
   pointer-events: none !important;
+  display: block !important;
   opacity: 1 !important;
-  background: ${wash(s.opacity)} !important;
-  -webkit-backdrop-filter: blur(${s.blur}px) saturate(${s.saturate / 100}) !important;
-  backdrop-filter: blur(${s.blur}px) saturate(${s.saturate / 100}) !important;
+  background: ${veilGradient} !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
+
 ${dpbd('::after')} {
-  background: ${wash(darkAlpha)} !important;
+  background: ${darkVeilGradient} !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 ${COLS} {
   background-color: transparent !important;
   background-image: none !important;
+}
+
+${PBD} :is([data-pane="sidebar"], [data-slot="sidebar"], [data-dsh-claude-part~="sidebar-root"], span[style*="--dsw-specific-sidebar-fill"], [data-side="sidebar"], .dshDesktopSidebarSurface, [data-dsh-claude-holds~="sidebar-column"], [data-slot="sidebar-column"], [class*="_sidebarCol"], [data-rightbar-col], [data-slot="rightbar-column"], [data-dsh-claude-holds~="rightbar-column"]) {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+${dpbd(' :is([data-pane="sidebar"], [data-side="sidebar"], [data-dsh-claude-holds~="sidebar-column"], [data-slot="sidebar-column"], [class*="_sidebarCol"])')} {
+  text-shadow: ${s.protect ? '0 1px 3px rgba(4, 11, 24, 0.85), 0 0 8px rgba(4, 11, 24, 0.45)' : 'none'};
 }
 
 ${PBD} [data-variant="think"][data-expanded] [data-disclosure-header],
@@ -358,18 +528,60 @@ ${CARD_SEL} {
   border-color: ${s.hairline ? 'rgba(90,72,50,0.14)' : 'transparent'} !important;
 }
 ${CARD_DARK_SEL} {
-  background-color: color-mix(in srgb, #2b2926 ${pct(Math.max(elevatedAlpha, 0.72))}, transparent) !important;
-  border-color: ${s.hairline ? 'rgba(255,248,235,0.12)' : 'transparent'} !important;
+  background-color: color-mix(in srgb, #1a2a42 ${pct(Math.max(elevatedAlpha, 0.52))}, transparent) !important;
+  border-color: ${s.hairline ? 'rgba(168,206,255,0.2)' : 'transparent'} !important;
 }
 
 ${PBD} [data-composer-card] {
   background-color: color-mix(in srgb, #fffdf8 ${pct(composerAlpha)}, transparent) !important;
   background-image: none !important;
-  border-color: ${s.hairline ? 'rgba(90,72,50,0.15)' : 'transparent'} !important;
+  backdrop-filter: ${composerBlurCss} !important;
+  -webkit-backdrop-filter: ${composerBlurCss} !important;
+  border-radius: ${s.composerRadius}px !important;
+  box-shadow: ${composerShadowCss} !important;
+  border-color: ${composerRimWarm} !important;
+  --dsw-specific-input-major: color-mix(in srgb, #fffdf8 ${pct(composerAlpha)}, transparent) !important;
+  --dsh-claude-input-surface: color-mix(in srgb, #fffdf8 ${pct(composerAlpha)}, transparent) !important;
+  --dsh-claude-input-ink-primary: #161616 !important;
+  --dsh-claude-input-ink-secondary: #4b5563 !important;
+  --dsh-claude-input-ink-tertiary: #6b7280 !important;
+  --dsh-claude-input-ink-caption: #6b7280 !important;
+}
+${LBD} [data-composer-card] textarea, ${LBD} [data-composer-card] [contenteditable="true"] {
+  color: #162238 !important;
+  text-shadow: none !important;
+}
+${LBD} [data-composer-card] textarea::placeholder {
+  color: #56657d !important;
+  text-shadow: none !important;
 }
 ${dpbd(' [data-composer-card]')} {
-  background-color: color-mix(in srgb, #2c2a27 ${pct(composerAlpha)}, transparent) !important;
-  border-color: ${s.hairline ? 'rgba(255,248,235,0.14)' : 'transparent'} !important;
+  background-color: color-mix(in srgb, ${s.composerColor} ${pct(composerAlpha)}, transparent) !important;
+  border-color: ${composerRimLight} !important;
+  --dsw-specific-input-major: color-mix(in srgb, ${s.composerColor} ${pct(composerAlpha)}, transparent) !important;
+  --dsh-claude-input-surface: color-mix(in srgb, ${s.composerColor} ${pct(composerAlpha)}, transparent) !important;
+  --dsh-claude-input-ink-primary: #f3f7ff !important;
+  --dsh-claude-input-ink-secondary: #d5e1f3 !important;
+  --dsh-claude-input-ink-tertiary: #b9cbe4 !important;
+  --dsh-claude-input-ink-caption: #b9cbe4 !important;
+  --dsw-alias-label-primary: #f3f7ff !important;
+  --dsw-alias-label-secondary: #d5e1f3 !important;
+  --dsw-alias-label-tertiary: #b9cbe4 !important;
+  --dsw-alias-label-caption: #b9cbe4 !important;
+}
+${PBD} [data-composer-card] :is(textarea, [contenteditable="true"]) {
+  text-shadow: ${composerTextGuard} !important;
+}
+${dpbd(' [data-composer-card] textarea')}, ${dpbd(' [data-composer-card] [contenteditable="true"]')}, ${dpbd(' [data-composer-card] [contenteditable="true"] p')} {
+  color: #f3f7ff !important;
+  text-shadow: ${composerTextGuard} !important;
+}
+${dpbd(' [data-composer-card]')} {
+  --dsw-specific-selector: color-mix(in srgb, ${s.composerColor} 70%, transparent) !important;
+}
+${dpbd(' [data-composer-card] textarea::placeholder')} {
+  color: #b9cbe4 !important;
+  text-shadow: ${composerTextGuard} !important;
 }
 
 ${PBD} :is(${POP_SEL}) {
@@ -379,16 +591,16 @@ ${PBD} :is(${POP_SEL}) {
   -webkit-backdrop-filter: none !important;
 }
 ${dpbd(` :is(${POP_SEL})`)} {
-  background-color: color-mix(in srgb, #262523 ${pct(popoverAlpha)}, transparent) !important;
+  background-color: color-mix(in srgb, #17263c ${pct(popoverAlpha)}, transparent) !important;
 }
 
 ${PBD}, ${PBD} :where(#root, button, input, textarea, select, [contenteditable="true"]) {
   font-family: ${TEXT_FONT} !important;
 }
-${PBD} #root :not(code, pre, kbd, samp, code *, pre *, kbd *, samp *, .katex, .katex *, [class*="monaco-"], .monaco-editor *, .xterm *, [class*="iconfont"], [class*="material-symbols"]) {
+${PBD} :not(code, pre, kbd, samp, code *, pre *, kbd *, samp *, .katex, .katex *, [class*="monaco-"], .monaco-editor *, .xterm *, [class*="iconfont"], [class*="material-symbols"], script, style) {
   font-family: ${TEXT_FONT} !important;
 }
-${PBD} :is(pre, code, kbd, samp, pre *, code *, kbd *, samp *):not(.katex, .katex *) {
+${PBD} :is(pre, code, kbd, samp, pre *, code *, kbd *, samp *, .cm-line, .cm-line *):not(.katex, .katex *) {
   font-family: ${CODE_FONT} !important;
   text-shadow: none;
 }
@@ -471,27 +683,29 @@ ${dpbd(' #root .wsk-greeting > svg')} { color: #ffda92; }
 #dsh-whale-skin-panel {
   display: none; width: min(320px, calc(100vw - 24px)); max-height: calc(100vh - 72px); overflow-y: auto;
   box-sizing: border-box; inset: auto; margin: 0; padding: 0; overscroll-behavior: contain;
+  scrollbar-gutter: stable; contain: layout style;
   border-radius: 12px; position: fixed; z-index: 2147483000;
-  -webkit-backdrop-filter: blur(28px) saturate(1.15);
-  backdrop-filter: blur(28px) saturate(1.15);
 }
-#dsh-whale-skin-panel[data-open="true"] { display: block; }
+#dsh-whale-skin-panel[data-open="true"] {
+  display: block; transform: translate3d(0, 0, 0); backface-visibility: hidden; will-change: scroll-position;
+}
 ${H} #dsh-whale-skin-panel {
-  background: rgba(251, 248, 241, ${Math.max(0.96, popoverAlpha)}) !important;
+  background: rgba(251, 248, 241, ${Math.max(0.97, popoverAlpha)}) !important;
   border: 1px solid rgba(90,72,50,0.16); box-shadow: 0 16px 44px rgba(0,0,0,0.28);
 }
-${HD} #dsh-whale-skin-panel, ${HDB} #dsh-whale-skin-panel {
-  background: rgba(36, 35, 33, ${Math.max(0.96, popoverAlpha)}) !important;
+${HD} #dsh-whale-skin-panel {
+  background: rgba(36, 35, 33, ${Math.max(0.97, popoverAlpha)}) !important;
   border: 1px solid rgba(255,248,235,0.14); box-shadow: 0 16px 44px rgba(0,0,0,0.42);
 }
 
 ${panelCss(lightPanel, `${H} #dsh-whale-skin-panel`)}
-${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-panel`])}
+${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
 `;
     }
 
     function createStore(onChange) {
       let state = loadSettings();
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state)); } catch {}
       let uploadBlobUrl = null;
       let disposed = false;
       let generation = 0;
@@ -499,7 +713,21 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
       let remoteReady = '';
       let warning = '';
       let saved = true;
+      let persistTimer = 0;
       const listeners = new Set();
+
+      function flushPersist() {
+        if (persistTimer) { clearTimeout(persistTimer); persistTimer = 0; }
+        if (disposed) return;
+        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state)); saved = true; }
+        catch { saved = false; }
+      }
+      function schedulePersist() {
+        if (persistTimer) return;
+        persistTimer = setTimeout(flushPersist, 200);
+      }
+      const onPageHide = () => flushPersist();
+      window.addEventListener('pagehide', onPageHide);
 
       function effectiveUrl() {
         if (state.source === 'upload' && uploadBlobUrl) return uploadBlobUrl;
@@ -520,6 +748,17 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
         return generation;
       }
 
+      const onStorage = (e) => {
+        if (disposed || e.key !== SETTINGS_KEY) return;
+        try {
+          if (persistTimer) { clearTimeout(persistTimer); persistTimer = 0; }
+          state = e.newValue ? sanitize(JSON.parse(e.newValue)) : { ...DEFAULTS };
+          saved = true;
+          emit();
+        } catch {}
+      };
+      window.addEventListener('storage', onStorage);
+
       function checkImage(url) {
         return new Promise((resolve, reject) => {
           const im = new Image();
@@ -530,10 +769,10 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
             if (error) { im.removeAttribute('src'); reject(error); }
             else resolve();
           };
-          const timer = setTimeout(() => finish(new Error('图片加载超时')), 12000);
-          cancelLoad = () => finish(new Error('已取消更换壁纸'));
-          im.onload = () => finish(im.naturalWidth ? null : new Error('链接不是有效图片'));
-          im.onerror = () => finish(new Error('无法加载这张图片'));
+          const timer = setTimeout(() => finish(new Error(t('errTimeout'))), 12000);
+          cancelLoad = () => finish(new Error(t('errCancelled')));
+          im.onload = () => finish(im.naturalWidth ? null : new Error(t('errNotImage')));
+          im.onerror = () => finish(new Error(t('errLoadImg')));
           im.src = url;
         });
       }
@@ -544,18 +783,23 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
         saved: () => saved,
         effectiveUrl,
         subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+        refresh() { emit(); },
+        flushPersist,
         set(patch) {
           if (disposed) return;
           if (patch.source) nextSource();
           state = sanitize({ ...state, ...patch });
-          try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state)); saved = true; }
-          catch { saved = false; }
+          schedulePersist();
           emit();
         },
         reset() { this.set(DEFAULTS); },
         dispose() {
+          flushPersist();
           disposed = true;
           nextSource();
+          if (persistTimer) { clearTimeout(persistTimer); persistTimer = 0; }
+          window.removeEventListener('storage', onStorage);
+          window.removeEventListener('pagehide', onPageHide);
           listeners.clear();
           if (uploadBlobUrl) URL.revokeObjectURL(uploadBlobUrl);
         },
@@ -565,7 +809,7 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
             if (state.source === 'upload') {
               const blob = await idbRead(DB_WALL_KEY);
               if (disposed || stamp !== generation) return;
-              if (!blob?.size) throw new Error('本地壁纸不可用');
+              if (!blob?.size) throw new Error(t('errLoadImg'));
               uploadBlobUrl = URL.createObjectURL(blob);
             } else if (state.source === 'url') {
               const url = state.url;
@@ -575,13 +819,13 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
             } else return;
           } catch {
             if (disposed || stamp !== generation) return;
-            warning = '壁纸加载失败，已临时显示默认插画。';
+            warning = t('warnFallback');
           }
           emit();
         },
         async importFile(file) {
-          if (!file || !file.type.startsWith('image/')) throw new Error('请选择图片文件');
-          if (file.size > 32 * 1024 * 1024) throw new Error('请选择不超过 32 MB 的图片');
+          if (!file || !file.type.startsWith('image/')) throw new Error(t('errPickImage'));
+          if (file.size > 32 * 1024 * 1024) throw new Error(t('errTooBig'));
           const stamp = nextSource();
           let bitmap = null, srcUrl = null, width = 0, height = 0, drawSrc = null;
           try {
@@ -595,24 +839,26 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
             const img = await new Promise((resolve, reject) => {
               const im = new Image();
               im.onload = () => resolve(im);
-              im.onerror = () => { URL.revokeObjectURL(srcUrl); reject(new Error('无法解析该图片')); };
+              im.onerror = () => { URL.revokeObjectURL(srcUrl); reject(new Error(t('errDecode'))); };
               im.src = srcUrl;
             });
             drawSrc = img; width = img.naturalWidth; height = img.naturalHeight;
           }
           try {
-            if (!width || !height) throw new Error('图片尺寸无效');
+            if (!width || !height) throw new Error(t('errBadSize'));
             const scale = Math.min(1, 2560 / Math.max(width, height));
             const w = Math.max(1, Math.round(width * scale));
             const h = Math.max(1, Math.round(height * scale));
             const canvas = document.createElement('canvas');
             canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(drawSrc, 0, 0, w, h);
+            const ctx2d = canvas.getContext('2d');
+            if (!ctx2d) throw new Error(t('errCompress'));
+            ctx2d.drawImage(drawSrc, 0, 0, w, h);
             const outBlob = await new Promise((resolve) => {
               if (canvas.toBlob) canvas.toBlob((b) => resolve(b), 'image/webp', 0.88);
               else resolve(null);
             });
-            if (!outBlob || !outBlob.size) throw new Error('图片压缩失败');
+            if (!outBlob || !outBlob.size) throw new Error(t('errCompress'));
             if (disposed || stamp !== generation) return false;
             await idbWrite(DB_WALL_KEY, outBlob);
             if (disposed || stamp !== generation) return false;
@@ -627,7 +873,7 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
         },
         async applyUrl(rawUrl) {
           const u = imageUrl(String(rawUrl || '').trim());
-          if (!u) throw new Error('请输入有效的 HTTP(S) 图片链接，请勿包含登录信息');
+          if (!u) throw new Error(t('errBadUrl'));
           const stamp = nextSource();
           await checkImage(u);
           if (disposed || stamp !== generation) return false;
@@ -642,23 +888,46 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
       const options = Object.assign({ showHeader: true, onClose: null }, opts || {});
       const root = document.createElement('div');
       root.className = 'wsk-body';
+      const bindings = [];
+
+      function bind(el, key, attr) {
+        bindings.push({ el, key, attr: attr || 'textContent' });
+        el[attr || 'textContent'] = t(key);
+        return el;
+      }
+
+      function makeBtn(key) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'wsk-btn';
+        if (key) bind(b, key);
+        return b;
+      }
+
+      function sectionTitle(key) {
+        const el = document.createElement('div');
+        el.className = 'wsk-sec';
+        bind(el, key);
+        return el;
+      }
 
       if (options.showHeader) {
         const head = document.createElement('div');
         head.className = 'wsk-head';
         const left = document.createElement('div');
-        const t = document.createElement('div');
-        t.className = 'wsk-title';
-        t.textContent = '背景皮肤';
+        const titleEl = document.createElement('div');
+        titleEl.className = 'wsk-title';
+        bind(titleEl, 'title');
         const sub = document.createElement('div');
         sub.className = 'wsk-subtitle';
-        sub.textContent = '自定义壁纸 · 毛玻璃主题';
-        left.append(t, sub);
+        bind(sub, 'subtitle');
+        left.append(titleEl, sub);
         const closeBtn = document.createElement('button');
         closeBtn.className = 'wsk-close';
         closeBtn.type = 'button';
         closeBtn.textContent = '×';
-        closeBtn.title = '收起';
+        bind(closeBtn, 'closeTitle', 'title');
+        closeBtn.setAttribute('aria-label', t('closeTitle'));
         closeBtn.addEventListener('click', () => {
           if (typeof options.onClose === 'function') options.onClose();
         });
@@ -668,15 +937,15 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
 
       const presetsEl = document.createElement('div');
       presetsEl.className = 'wsk-presets';
-      const presetBtns = PRESETS.map((p) => {
-        const b = makeBtn(p.name);
-        b.addEventListener('click', () => store.set(Object.assign({}, p.v)));
+      const presetBtns = PRESETS.map((pr) => {
+        const b = makeBtn(pr.labelKey);
+        b.addEventListener('click', () => store.set(Object.assign({}, pr.v)));
         presetsEl.appendChild(b);
-        return { el: b, def: p };
+        return { el: b, def: pr };
       });
       root.appendChild(presetsEl);
 
-      root.appendChild(sectionTitle('壁纸'));
+      root.appendChild(sectionTitle('secWallpaper'));
       const preview = document.createElement('div');
       preview.className = 'wsk-preview';
       const previewTag = document.createElement('div');
@@ -686,9 +955,9 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
 
       const srcBtns = document.createElement('div');
       srcBtns.className = 'wsk-src-btns';
-      const btnBuiltin = makeBtn('默认插画');
-      const btnUpload = makeBtn('本地上传');
-      const btnUrl = makeBtn('图片链接');
+      const btnBuiltin = makeBtn('srcBuiltin');
+      const btnUpload = makeBtn('srcUpload');
+      const btnUrl = makeBtn('srcUrl');
       srcBtns.append(btnBuiltin, btnUpload, btnUrl);
       root.appendChild(srcBtns);
 
@@ -704,11 +973,12 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
       const urlInput = document.createElement('input');
       urlInput.className = 'wsk-input';
       urlInput.type = 'text';
-      urlInput.placeholder = '粘贴图片链接 https://…';
+      bind(urlInput, 'urlPlaceholder', 'placeholder');
       urlInput.spellcheck = false;
-      urlInput.setAttribute('aria-label', '图片链接');
+      urlInput.setAttribute('aria-label', t('urlAria'));
+      bindings.push({ el: urlInput, key: 'urlAria', attr: 'ariaLabel' });
       urlInput.autocomplete = 'off';
-      const urlApply = makeBtn('应用');
+      const urlApply = makeBtn('apply');
       urlRow.append(urlInput, urlApply);
       root.appendChild(urlRow);
 
@@ -719,6 +989,11 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
 
       let urlRowOpen = false;
       let busy = false;
+
+      function setStatus(text, isErr) {
+        status.textContent = text || '';
+        status.dataset.error = isErr ? 'true' : 'false';
+      }
 
       btnBuiltin.addEventListener('click', () => {
         setStatus('');
@@ -734,12 +1009,12 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
         if (!f || busy) return;
         busy = true;
         btnUpload.disabled = true;
-        setStatus('正在压缩并导入图片…', false);
+        setStatus(t('stCompressing'), false);
         try {
           if (!await store.importFile(f)) return;
-          setStatus('已应用本地上传图片（已保存在本机）', false);
+          setStatus(t('stUploadOk'), false);
         } catch (e) {
-          setStatus((e && e.message) || '图片导入失败', true);
+          setStatus((e && e.message) || t('errImport'), true);
         } finally {
           busy = false;
           btnUpload.disabled = false;
@@ -758,15 +1033,15 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
       async function submitUrl() {
         if (busy) return;
         const val = urlInput.value.trim();
-        if (!val) { setStatus('请先输入图片链接', true); return; }
+        if (!val) { setStatus(t('stNeedUrl'), true); return; }
         busy = true;
         urlApply.disabled = true;
-        setStatus('正在测试图片链接…', false);
+        setStatus(t('stTesting'), false);
         try {
           if (!await store.applyUrl(val)) return;
-          setStatus('已应用链接壁纸', false);
+          setStatus(t('stUrlOk'), false);
         } catch (e) {
-          setStatus((e && e.message) || '链接壁纸应用失败', true);
+          setStatus((e && e.message) || t('errApply'), true);
         } finally {
           busy = false;
           urlApply.disabled = false;
@@ -777,19 +1052,19 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
         if (e.key === 'Enter') { e.preventDefault(); submitUrl(); }
       });
 
-      root.appendChild(sectionTitle('画面适配'));
+      root.appendChild(sectionTitle('secFit'));
       const fitRow = document.createElement('div');
       fitRow.className = 'wsk-fit-row';
       const seg = document.createElement('div');
       seg.className = 'wsk-seg';
       const fitBtns = [
-        { v: 'cover', label: '铺满' },
-        { v: 'contain', label: '完整' },
-        { v: 'stretch', label: '拉伸' },
+        { v: 'cover', key: 'fitCover' },
+        { v: 'contain', key: 'fitContain' },
+        { v: 'stretch', key: 'fitStretch' },
       ].map((d) => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.textContent = d.label;
+        bind(b, d.key);
         b.addEventListener('click', () => store.set({ fit: d.v }));
         seg.appendChild(b);
         return { el: b, v: d.v };
@@ -798,7 +1073,7 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
       posWrap.className = 'wsk-pos-wrap';
       const posLabel = document.createElement('span');
       posLabel.className = 'wsk-pos-label';
-      posLabel.textContent = '焦点';
+      bind(posLabel, 'posLabel');
       const grid = document.createElement('div');
       grid.className = 'wsk-grid';
       const gridBtns = [];
@@ -806,8 +1081,13 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
         for (const px of [0, 50, 100]) {
           const b = document.createElement('button');
           b.type = 'button';
-          b.title = '焦点 ' + ['上', '中', '下'][py / 50] + ['左', '中', '右'][px / 50];
-          b.setAttribute('aria-label', b.title);
+          const labelKey = 'pos_' + px + '_' + py;
+          MESSAGES.zh[labelKey] = '焦点 ' + ['上', '中', '下'][py / 50] + ['左', '中', '右'][px / 50];
+          MESSAGES.en[labelKey] = 'Focus ' + ['top', 'middle', 'bottom'][py / 50] + ' ' + ['left', 'center', 'right'][px / 50];
+          b.title = t(labelKey);
+          b.setAttribute('aria-label', t(labelKey));
+          bindings.push({ el: b, key: labelKey, attr: 'title' });
+          bindings.push({ el: b, key: labelKey, attr: 'ariaLabel' });
           b.addEventListener('click', () => store.set({ posX: px, posY: py }));
           grid.appendChild(b);
           gridBtns.push({ el: b, x: px, y: py });
@@ -817,26 +1097,77 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
       fitRow.append(seg, posWrap);
       root.appendChild(fitRow);
 
-      root.appendChild(sectionTitle('玻璃质感'));
-      const sliderDefs = [
-        { key: 'opacity', label: '玻璃不透明度', min: 0.15, max: 0.96, step: 0.01, fmt: (v) => `${Math.round(v * 100)}%` },
-        { key: 'blur', label: '毛玻璃模糊', min: 0, max: 40, step: 1, fmt: (v) => `${Math.round(v)} px` },
-        { key: 'saturate', label: '玻璃饱和度', min: 80, max: 180, step: 1, fmt: (v) => `${Math.round(v)}%` },
-        { key: 'cardTint', label: '卡片底色浓度', min: 0, max: 0.4, step: 0.01, fmt: (v) => `${Math.round(v * 100)}%` },
-      ];
-      const sliderRefs = sliderDefs.map((d) => {
+      root.appendChild(sectionTitle('secWallTone'));
+      const colorGrid = document.createElement('div');
+      colorGrid.className = 'wsk-color-grid';
+      const makeColorField = (labelKey, prop) => {
         const wrap = document.createElement('div');
         wrap.className = 'ws-row';
         const label = document.createElement('div');
         label.className = 'ws-label';
         const name = document.createElement('span');
-        name.textContent = d.label;
+        bind(name, labelKey);
+        label.appendChild(name);
+        const input = document.createElement('input');
+        input.type = 'color';
+        input.setAttribute('aria-label', t(labelKey));
+        bindings.push({ el: input, key: labelKey, attr: 'ariaLabel' });
+        input.addEventListener('input', () => store.set({ [prop]: input.value }));
+        wrap.append(label, input);
+        colorGrid.appendChild(wrap);
+        return input;
+      };
+      const veilColorInput = makeColorField('veilColorLabel', 'veilColor');
+      const colorInput = makeColorField('composerColorLabel', 'composerColor');
+      root.appendChild(colorGrid);
+
+      root.appendChild(sectionTitle('secComposer'));
+      const composerPresetsRow = document.createElement('div');
+      composerPresetsRow.className = 'wsk-presets3';
+      composerPresetsRow.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;';
+      const composerPresetBtns = COMPOSER_PRESETS.map((pr) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'wsk-btn';
+        bind(b, pr.labelKey);
+        b.addEventListener('click', () => store.set(Object.assign({}, pr.v)));
+        composerPresetsRow.appendChild(b);
+        return { el: b, def: pr };
+      });
+      root.appendChild(composerPresetsRow);
+
+      const sliderDefs = [
+        { key: 'composerOpacity', labelKey: 'slComposerOpacity', min: 0, max: 0.95, step: 0.01, fmt: (v) => Math.round(v * 100) + '%' },
+        { key: 'composerBlur', labelKey: 'slComposerBlur', min: 0, max: 40, step: 1, fmt: (v) => Number(v) === 0 ? t('offText') : Math.round(v) + ' px' },
+        { key: 'composerEdge', labelKey: 'slComposerEdge', min: 0, max: 0.8, step: 0.01, fmt: (v) => Math.round(v * 100) + '%' },
+        { key: 'composerRadius', labelKey: 'slComposerRadius', min: 0, max: 28, step: 1, fmt: (v) => Math.round(v) + ' px' },
+        { key: 'composerShadow', labelKey: 'slComposerShadow', min: 0, max: 0.85, step: 0.01, fmt: (v) => Math.round(v * 100) + '%' },
+        { key: 'veilOpacity', labelKey: 'slVeilOpacity', min: 0, max: 0.85, step: 0.01, fmt: (v) => Math.round(v * 100) + '%' },
+        { key: 'blur', labelKey: 'slBlur', min: 0, max: 40, step: 1, fmt: (v) => Number(v) === 0 ? t('offText') : Math.round(v) + ' px' },
+        { key: 'saturate', labelKey: 'slSaturate', min: 80, max: 180, step: 1, fmt: (v) => Math.round(v) + '%' },
+        { key: 'contrast', labelKey: 'slContrast', min: 80, max: 140, step: 1, fmt: (v) => Math.round(v) + '%' },
+        { key: 'opacity', labelKey: 'slOpacity', min: 0.15, max: 0.96, step: 0.01, fmt: (v) => Math.round(v * 100) + '%' },
+        { key: 'cardTint', labelKey: 'slCardTint', min: 0, max: 0.4, step: 0.01, fmt: (v) => Math.round(v * 100) + '%' },
+      ];
+      let insertedToneTitle = false;
+      const sliderRefs = sliderDefs.map((d) => {
+        if (d.key === 'veilOpacity' && !insertedToneTitle) {
+          insertedToneTitle = true;
+          root.appendChild(sectionTitle('secWallFeel'));
+        }
+        const wrap = document.createElement('div');
+        wrap.className = 'ws-row';
+        const label = document.createElement('div');
+        label.className = 'ws-label';
+        const name = document.createElement('span');
+        bind(name, d.labelKey);
         const val = document.createElement('span');
         val.className = 'ws-val';
         label.append(name, val);
         const input = document.createElement('input');
         input.type = 'range';
-        input.setAttribute('aria-label', d.label);
+        input.setAttribute('aria-label', t(d.labelKey));
+        bindings.push({ el: input, key: d.labelKey, attr: 'ariaLabel' });
         input.min = String(d.min);
         input.max = String(d.max);
         input.step = String(d.step);
@@ -847,15 +1178,16 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
           val.textContent = d.fmt(v);
           store.set({ [d.key]: v });
         });
+        input.addEventListener('change', () => store.flushPersist());
         wrap.append(label, input);
         root.appendChild(wrap);
         return { d, input, val };
       });
 
-      root.appendChild(sectionTitle('界面细节'));
+      root.appendChild(sectionTitle('secDetails'));
       const toggleDefs = [
-        { key: 'hairline', label: '玻璃边缘高光细描边' },
-        { key: 'protect', label: '文字与输入框对比度保护' },
+        { key: 'hairline', labelKey: 'hairlineLabel' },
+        { key: 'protect', labelKey: 'protectLabel' },
       ];
       const toggleRefs = toggleDefs.map((d) => {
         const row = document.createElement('button');
@@ -863,7 +1195,7 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
         row.className = 'wsk-toggle-row';
         row.setAttribute('role', 'switch');
         const span = document.createElement('span');
-        span.textContent = d.label;
+        bind(span, d.labelKey);
         const sw = document.createElement('span');
         sw.className = 'wsk-switch';
         sw.setAttribute('aria-hidden', 'true');
@@ -878,7 +1210,7 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
       const resetBtn = document.createElement('button');
       resetBtn.type = 'button';
       resetBtn.className = 'wsk-reset';
-      resetBtn.textContent = '恢复全部默认';
+      bind(resetBtn, 'reset');
       resetBtn.addEventListener('click', () => {
         urlRowOpen = false;
         urlRow.style.display = 'none';
@@ -888,53 +1220,46 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
       });
       const note = document.createElement('span');
       note.className = 'wsk-note';
-      note.textContent = '自动保存于本机';
       foot.append(resetBtn, note);
       root.appendChild(foot);
 
-      function setStatus(text, isErr) {
-        status.textContent = text || '';
-        status.dataset.error = isErr ? 'true' : 'false';
-      }
-
-      function makeBtn(text) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'wsk-btn';
-        b.textContent = text;
-        return b;
-      }
-
-      function sectionTitle(text) {
-        const el = document.createElement('div');
-        el.className = 'wsk-sec';
-        el.textContent = text;
-        return el;
-      }
-
       function renderDynamic() {
+        for (const b of bindings) {
+          if (b.attr === 'ariaLabel') b.el.setAttribute('aria-label', t(b.key));
+          else b.el[b.attr] = t(b.key);
+        }
         const s = store.get();
         const url = store.effectiveUrl();
         preview.style.backgroundImage = cssUrl(url);
         preview.style.backgroundSize = s.fit === 'stretch' ? '100% 100%' : s.fit;
         preview.style.backgroundPosition = s.posX + '% ' + s.posY + '%';
         preview.style.backgroundRepeat = 'no-repeat';
-        note.textContent = store.saved() ? '自动保存于本机' : '未保存，请检查浏览器存储';
+        note.textContent = store.saved() ? t('stSaved') : t('stUnsaved');
+        const setActive = (el, on) => { const v = on ? 'true' : 'false'; if (el.dataset.active !== v) el.dataset.active = v; };
         for (const { el, def } of presetBtns) {
-          const match = Object.keys(def.v).every((k) => s[k] === def.v[k]);
-          el.dataset.active = match ? 'true' : 'false';
+          setActive(el, Object.keys(def.v).every((k) => s[k] === def.v[k]));
         }
-        btnBuiltin.dataset.active = s.source === 'builtin' ? 'true' : 'false';
-        btnUpload.dataset.active = s.source === 'upload' ? 'true' : 'false';
-        btnUrl.dataset.active = (s.source === 'url' || urlRowOpen) ? 'true' : 'false';
-        const tagMap = { builtin: '当前：水彩鲸鱼插画', upload: '当前：本地上传图片', url: '当前：自定义链接壁纸' };
-        previewTag.textContent = store.warning() || (s.source !== 'builtin' && url === BUILTIN_WALLPAPER
-          ? '正在载入壁纸…' : tagMap[s.source]);
-        for (const { el, v } of fitBtns) el.dataset.active = s.fit === v ? 'true' : 'false';
-        for (const { el, x, y } of gridBtns) el.dataset.active = (s.posX === x && s.posY === y) ? 'true' : 'false';
+        for (const { el, def } of composerPresetBtns) {
+          setActive(el, Object.keys(def.v).every((k) => s[k] === def.v[k]));
+        }
+        if (document.activeElement !== colorInput && colorInput.value !== s.composerColor) colorInput.value = s.composerColor;
+        if (document.activeElement !== veilColorInput && veilColorInput.value !== s.veilColor) veilColorInput.value = s.veilColor;
+        setActive(btnBuiltin, s.source === 'builtin');
+        setActive(btnUpload, s.source === 'upload');
+        setActive(btnUrl, s.source === 'url' || urlRowOpen);
+        const tagMap = { builtin: t('tagBuiltin'), upload: t('tagUpload'), url: t('tagUrl') };
+        const tagTxt = store.warning() || (s.source !== 'builtin' && url === BUILTIN_WALLPAPER
+          ? t('tagLoading') : tagMap[s.source]);
+        if (previewTag.textContent !== tagTxt) previewTag.textContent = tagTxt;
+        for (const { el, v } of fitBtns) setActive(el, s.fit === v);
+        for (const { el, x, y } of gridBtns) setActive(el, s.posX === x && s.posY === y);
         for (const r of sliderRefs) {
-          if (document.activeElement !== r.input) r.input.value = String(s[r.d.key]);
-          r.val.textContent = r.d.fmt(s[r.d.key]);
+          if (document.activeElement !== r.input) {
+            const nv = String(s[r.d.key]);
+            if (r.input.value !== nv) r.input.value = nv;
+          }
+          const nt = r.d.fmt(s[r.d.key]);
+          if (r.val.textContent !== nt) r.val.textContent = nt;
         }
         for (const r of toggleRefs) {
           const on = Boolean(s[r.key]);
@@ -967,7 +1292,7 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
       const moon = 'M10 3a9 9 0 1 0 11 11A8 8 0 0 1 10 3ZM18 3v6M15 6h6';
       function Greeting({ children }) {
         const zh = React.useSyncExternalStore(watchLanguage, chinese);
-        const [hour] = React.useState(() => new Date().getHours());
+        const hour = new Date().getHours();
         if (!zh || ctx.slots.entries(slot).some(entry => !known.has(entry.options.id))) return children;
         const [text, d] = hour < 5 || hour >= 23 ? ['夜深了，慢慢来', moon]
           : hour < 11 ? ['早安，今天想做点什么？', sunrise]
@@ -987,8 +1312,8 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
       const trigger = document.createElement('button');
       trigger.id = 'dsh-whale-skin-trigger';
       trigger.type = 'button';
-      trigger.title = '背景皮肤';
-      trigger.setAttribute('aria-label', '背景皮肤');
+      trigger.title = t('triggerTitle');
+      trigger.setAttribute('aria-label', t('triggerTitle'));
       trigger.setAttribute('aria-haspopup', 'dialog');
       trigger.setAttribute('aria-controls', 'dsh-whale-skin-panel');
       trigger.setAttribute('aria-expanded', 'false');
@@ -996,13 +1321,13 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
       const glyph = trigger.querySelector('svg');
       glyph.setAttribute('aria-hidden', 'true');
       const label = document.createElement('span');
-      label.textContent = '皮肤';
+      label.textContent = t('triggerLabel');
       trigger.appendChild(label);
 
       const panel = document.createElement('div');
       panel.id = 'dsh-whale-skin-panel';
       panel.setAttribute('role', 'dialog');
-      panel.setAttribute('aria-label', '背景皮肤');
+      panel.setAttribute('aria-label', t('triggerTitle'));
       panel.dataset.open = 'false';
       const usePopover = typeof panel.showPopover === 'function';
       if (usePopover) panel.setAttribute('popover', 'manual');
@@ -1011,14 +1336,20 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
       });
       body.appendChild(panel);
 
-      function position() {
+      let lastPosKey = '';
+      function position(force = false) {
         if (panel.dataset.open !== 'true') return;
         const r = trigger.getBoundingClientRect();
-        const top = Math.max(8, Math.min(r.bottom + 8, window.innerHeight - 160));
-        panel.style.top = Math.round(top) + 'px';
-        panel.style.maxHeight = Math.max(0, window.innerHeight - top - 12) + 'px';
-        const left = menu ? r.left : r.right - panel.offsetWidth;
-        panel.style.left = Math.max(12, Math.min(left, window.innerWidth - panel.offsetWidth - 12)) + 'px';
+        const w = panel.offsetWidth;
+        const top = Math.round(Math.max(8, Math.min(r.bottom + 8, window.innerHeight - 160)));
+        const left = Math.round(Math.max(12, Math.min(menu ? r.left : r.right - w, window.innerWidth - w - 12)));
+        const maxH = Math.round(Math.max(0, window.innerHeight - top - 12));
+        const key = top + ':' + left + ':' + maxH;
+        if (!force && key === lastPosKey) return;
+        lastPosKey = key;
+        panel.style.top = top + 'px';
+        panel.style.maxHeight = maxH + 'px';
+        panel.style.left = left + 'px';
       }
 
       function setOpen(open, restoreFocus = false) {
@@ -1029,14 +1360,21 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
           if (open) panel.showPopover();
           else if (panel.matches(':popover-open')) panel.hidePopover();
         }
-        if (open) position();
+        if (open) position(true);
         else if (restoreFocus) trigger.focus({ preventScroll: true });
       }
 
       // DSH Desktop renders App and Edit in an open shadow tree. A sibling
       // button inherits the caption's own layout, type, hover and no-drag rules.
       const seats = new Set();
-      let disposed = false, menu = null;
+      let disposed = false, menu = null, menuStyle = null, menuHost = null;
+      const baseTriggerClass = trigger.className;
+      function clearMenuInline() {
+        if (trigger.dataset.docked !== 'menu') return;
+        trigger.className = baseTriggerClass;
+        trigger.style.cssText = '';
+        trigger.removeAttribute('style');
+      }
       function menuKeys(e) {
         if (e.target === trigger && e.key === 'ArrowDown') {
           e.preventDefault();
@@ -1059,13 +1397,17 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
         next.focus({ preventScroll: true });
       }
       function leaveMenu() {
-        if (!menu) return;
-        menu.removeEventListener('keydown', menuKeys, true);
-        if (trigger.tabIndex === 0) {
-          const first = menu.querySelector('button[role="menuitem"]');
-          if (first) first.tabIndex = 0;
+        clearMenuInline();
+        if (menu) {
+          menu.removeEventListener('keydown', menuKeys, true);
+          if (trigger.tabIndex === 0) {
+            const first = menu.querySelector('button[role="menuitem"]');
+            if (first) first.tabIndex = 0;
+          }
+          menu = null;
         }
-        menu = null;
+        if (menuStyle) { menuStyle.remove(); menuStyle = null; }
+        menuHost = null;
       }
       function dock() {
         if (disposed) return;
@@ -1086,7 +1428,24 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
             trigger.setAttribute('role', 'menuitem');
             trigger.tabIndex = -1;
             glyph.remove();
+            trigger.className = edit.className || baseTriggerClass;
             edit.after(trigger);
+            const ecs = getComputedStyle(edit);
+            trigger.style.fontFamily = ecs.fontFamily;
+            trigger.style.fontSize = ecs.fontSize;
+            trigger.style.fontWeight = ecs.fontWeight;
+            trigger.style.lineHeight = ecs.lineHeight;
+            trigger.style.color = ecs.color;
+            trigger.style.height = ecs.height;
+            trigger.style.padding = ecs.padding;
+            trigger.style.borderRadius = ecs.borderRadius;
+            if (!menuStyle || menuHost !== host) {
+              if (menuStyle) menuStyle.remove();
+              menuStyle = document.createElement('style');
+              menuStyle.textContent = `[role="menubar"]{font-family:${TEXT_FONT}!important;}#dsh-whale-skin-trigger{font-family:${TEXT_FONT}!important;-webkit-app-region:no-drag!important;box-shadow:none!important;background-image:none!important;border:0!important;}#dsh-whale-skin-trigger:hover{background:rgba(127,147,180,0.16)!important;}`;
+              (host.shadowRoot || document.head).appendChild(menuStyle);
+              menuHost = host;
+            }
             menu.addEventListener('keydown', menuKeys, true);
           } else {
             trigger.dataset.docked = String(!!seat);
@@ -1100,8 +1459,16 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
       }
       const observer = new ResizeObserver(dock);
       const captionChanges = new MutationObserver(records => {
-        if (records.some(r => r.type === 'attributes' || [...r.addedNodes, ...r.removedNodes]
-          .some(node => node.matches?.('[data-windows-menu]')))) dock();
+        for (let i = 0; i < records.length; i++) {
+          const r = records[i];
+          if (r.type === 'attributes') { dock(); return; }
+          for (let j = 0; j < r.addedNodes.length; j++) {
+            if (r.addedNodes[j].matches?.('[data-windows-menu]')) { dock(); return; }
+          }
+          for (let j = 0; j < r.removedNodes.length; j++) {
+            if (r.removedNodes[j].matches?.('[data-windows-menu]')) { dock(); return; }
+          }
+        }
       });
       captionChanges.observe(body, { childList: true });
       captionChanges.observe(document.documentElement, {
@@ -1124,6 +1491,14 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
       const release = ctx.slots.inject(slot, () => ctx.slots.register({
         name: slot, id: 'dsh-whale-skin', order: 20,
       }, HeaderSeat));
+      const unsubLabels = store.subscribe(() => {
+        label.textContent = t('triggerLabel');
+        trigger.title = t('triggerTitle');
+        trigger.setAttribute('aria-label', t('triggerTitle'));
+        panel.setAttribute('aria-label', t('triggerTitle'));
+      });
+      const langObserver = new MutationObserver(() => store.refresh());
+      langObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
       trigger.addEventListener('mousedown', e => { if (menu) e.preventDefault(); });
       trigger.addEventListener('click', e => {
@@ -1149,6 +1524,8 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
         leaveMenu();
         observer.disconnect();
         if (typeof release === 'function') release();
+        unsubLabels();
+        langObserver.disconnect();
         document.removeEventListener('pointerdown', outside, true);
         document.removeEventListener('keydown', escape, true);
         window.removeEventListener('resize', dock);
@@ -1168,6 +1545,15 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
 
           html.setAttribute('data-dsh-whale-skin', '1');
           body.setAttribute('data-we-wallpaper', '');
+          const syncDarkFlag = () => {
+            const dark = body.hasAttribute('data-ds-dark-theme') || html.getAttribute('data-ds-theme-source') === 'dark';
+            if (dark) html.setAttribute('data-dsh-whale-dark', '');
+            else html.removeAttribute('data-dsh-whale-dark');
+          };
+          syncDarkFlag();
+          const darkObserver = new MutationObserver(syncDarkFlag);
+          darkObserver.observe(body, { attributes: true, attributeFilter: ['data-ds-dark-theme'] });
+          darkObserver.observe(html, { attributes: true, attributeFilter: ['data-ds-theme-source'] });
 
           const styleEl = document.createElement('style');
           styleEl.setAttribute('data-dsh-whale-skin', '');
@@ -1191,8 +1577,10 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
             store.dispose();
             if (typeof releaseGreeting === 'function') releaseGreeting();
             cleanupFloating();
+            darkObserver.disconnect();
             styleEl.remove();
             html.removeAttribute('data-dsh-whale-skin');
+            html.removeAttribute('data-dsh-whale-dark');
             if (!hadWeWall) body.removeAttribute('data-we-wallpaper');
           };
         });
