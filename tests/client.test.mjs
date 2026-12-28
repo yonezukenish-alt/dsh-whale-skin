@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-function makeDom() {
+function makeDom(initialStorage) {
   const observers = [];
   const winListeners = new Map();
 
@@ -23,7 +23,11 @@ function makeDom() {
         get: (obj, k) => obj[k],
       });
       this.listeners = new Map();
-      this.style = { cssText: '' };
+      this.style = {
+        cssText: '',
+        setProperty: (k, v) => { this.style[k] = String(v); },
+        removeProperty: (k) => { delete this.style[k]; },
+      };
       this._text = '';
       this.isConnected = true;
       this.lang = '';
@@ -102,7 +106,7 @@ function makeDom() {
     if (sel.startsWith('input')) return el.tagName === 'INPUT';
     if (sel.startsWith('svg')) return el.tagName === 'SVG';
     if (sel.startsWith('span')) return el.tagName === 'SPAN';
-    if (sel.startsWith('[role="menuitem"]')) return el.getAttribute('role') === 'menuitem';
+    if (sel.startsWith('[role="')) return el.getAttribute('role') === sel.slice(7, -2);
     if (sel.startsWith(':scope > button')) return el.tagName === 'BUTTON';
     return el.tagName.toLowerCase() === sel;
   }
@@ -123,7 +127,7 @@ function makeDom() {
     removeEventListener(t, f) { if (this.listeners.get(t) === f) this.listeners.delete(t); },
   };
 
-  const lsData = new Map();
+  const lsData = new Map(Object.entries(initialStorage || {}));
   const localStorage = {
     getItem: (k) => (lsData.has(k) ? lsData.get(k) : null),
     setItem: (k, v) => lsData.set(String(k), String(v)),
@@ -193,8 +197,8 @@ function makeDom() {
     ResizeObserver: class { observe() {} unobserve() {} disconnect() {} },
     getComputedStyle: () => ({ visibility: 'visible' }),
     URL, Blob, setTimeout, clearTimeout, queueMicrotask, console,
-    requestAnimationFrame: (fn) => { fn(); return 0; },
-    cancelAnimationFrame: () => {},
+    requestAnimationFrame: (fn) => setTimeout(() => fn(), 0),
+    cancelAnimationFrame: (id) => clearTimeout(id),
     createImageBitmap: undefined,
     __React: React,
   };
@@ -240,8 +244,10 @@ test('client plugin: defaults, presets, CSS anti-fog tuning, i18n, storage sync,
   assert.equal(cur.contrast, 108, 'default contrast');
   assert.equal(cur.saturate, 118);
   assert.equal(cur.veilOpacity, 0.45);
-  assert.ok(styleEl.textContent.includes('contrast(1.08)'), 'contrast filter in CSS');
-  assert.ok(!styleEl.textContent.includes('blur(0px)'), 'no zero blur emitted');
+  assert.equal(cur.__tuned, 3, 'fresh defaults carry the tuning marker so reloads keep user tweaks');
+  assert.equal(html.style['--wsk-wall-contrast'], '1.08', 'default contrast applied via CSS variable');
+  assert.equal(html.style['--wsk-wall-blur'], '0px', 'default blur applied via CSS variable');
+  assert.ok(!styleEl.textContent.includes('blur(0px)'), 'no zero blur literal emitted');
 
   const panel = document.body.children.find((c) => c.id === 'dsh-whale-skin-panel');
   assert.ok(panel, 'panel mounted');
@@ -262,18 +268,71 @@ test('client plugin: defaults, presets, CSS anti-fog tuning, i18n, storage sync,
   assert.equal(blueState.contrast, 112);
   assert.equal(btnByText('朦胧蓝调').dataset.active, 'true');
   assert.equal(btnByText('原画通透').dataset.active, 'false');
-  assert.ok(styleEl.textContent.includes('blur(3px) saturate(1.26) contrast(1.12)'), 'blue mood filter in CSS');
-  assert.ok(styleEl.textContent.includes('--wsk-paper: #0c1e42'), 'blue veil color in dark vars');
+  assert.equal(html.style['--wsk-wall-blur'], '3px', 'blue mood blur CSS variable');
+  assert.equal(html.style['--wsk-wall-saturate'], '1.26', 'blue mood saturate CSS variable');
+  assert.equal(html.style['--wsk-wall-contrast'], '1.12', 'blue mood contrast CSS variable');
+  assert.equal(html.style['--wsk-paper'], '#0c1e42', 'blue veil color applied via CSS variable');
   assert.ok(styleEl.textContent.includes('background: color-mix(in srgb, var(--wsk-paper)'), 'uniform veil wash in CSS');
   assert.ok(!styleEl.textContent.includes('linear-gradient(90deg'), 'no sidebar directional gradient');
 
   const contrastSlider = panel.querySelectorAll('input').find((i) => i.getAttribute('aria-label') === '壁纸对比度');
   assert.ok(contrastSlider, 'contrast slider exists');
+  const cssBeforeSlider = styleEl.textContent;
   contrastSlider.value = '999';
   contrastSlider.dispatch('input');
   contrastSlider.dispatch('change');
   await flush();
+  assert.equal(styleEl.textContent, cssBeforeSlider, 'slider drag updates CSS variables without rebuilding stylesheet');
+  assert.equal(html.style['--wsk-wall-contrast'], '1.4', 'slider drag updates CSS variable on the next frame');
   assert.equal(JSON.parse(localStorage.getItem('dsh-whale-skin:settings:v9')).contrast, 140, 'contrast clamped to 140');
+
+  const origSetProp = html.style.setProperty;
+  const origLsSet = localStorage.setItem;
+  const writes = [];
+  let lsWrites = 0;
+  html.style.setProperty = (k, v) => { writes.push([k, String(v)]); origSetProp(k, v); };
+  localStorage.setItem = (k, v) => { lsWrites++; origLsSet(k, v); };
+  for (let i = 0; i < 50; i++) {
+    contrastSlider.value = String(i === 49 ? 132 : 90 + (i % 40));
+    contrastSlider.dispatch('input');
+  }
+  assert.equal(writes.length, 0, 'slider input burst is deferred to the next animation frame');
+  assert.equal(lsWrites, 0, 'slider input burst does not synchronously write localStorage');
+  await flush();
+  html.style.setProperty = origSetProp;
+  localStorage.setItem = origLsSet;
+  assert.deepEqual(writes, [['--wsk-wall-contrast', '1.32']], '50 input events coalesce into one write of only the affected variable');
+  assert.equal(lsWrites, 0, 'slider input burst does not write localStorage before debounce');
+  assert.equal(html.style['--wsk-wall-contrast'], '1.32');
+  contrastSlider.dispatch('change');
+  assert.equal(JSON.parse(localStorage.getItem('dsh-whale-skin:settings:v9')).contrast, 132, 'change flushes live value to localStorage');
+
+  let sameValueWrites = 0;
+  html.style.setProperty = (k, v) => { sameValueWrites++; origSetProp(k, v); };
+  contrastSlider.value = '132';
+  contrastSlider.dispatch('input');
+  await flush();
+  html.style.setProperty = origSetProp;
+  assert.equal(sameValueWrites, 0, 'unchanged live value does not rewrite the CSS variable');
+
+  const tabs = panel.querySelectorAll('[role="tab"]');
+  assert.equal(tabs.length, 3, 'three category tabs rendered');
+  assert.ok(tabs.some((b) => b.textContent === '质感'), 'surfaces tab exists');
+  assert.ok(tabs.every((b) => b.textContent.length <= 2), 'tab labels short enough to never wrap');
+
+  const cssBeforeColor = styleEl.textContent;
+  const composerColorInput = panel.querySelectorAll('input').find((i) => i.type === 'color' && i.getAttribute('aria-label') === '输入框底色');
+  assert.ok(composerColorInput, 'composer color swatch exists');
+  composerColorInput.value = '#112233';
+  composerColorInput.dispatch('input');
+  composerColorInput.dispatch('change');
+  await flush();
+  assert.equal(html.style['--wsk-composer-color'], '#112233', 'color swatch updates CSS variable live');
+  assert.equal(styleEl.textContent, cssBeforeColor, 'color swatch drag does not rebuild stylesheet');
+  tabs[1].click();
+  assert.equal(tabs[1].getAttribute('aria-selected'), 'true', 'tab click switches active tab');
+  tabs[0].click();
+  assert.equal(tabs[0].getAttribute('aria-selected'), 'true', 'switch back to wallpaper tab');
 
   panel.dispatch('scroll');
   const panelRule = styleEl.textContent.match(/#dsh-whale-skin-panel \{[^}]+\}/)[0];
@@ -310,8 +369,8 @@ test('client plugin: defaults, presets, CSS anti-fog tuning, i18n, storage sync,
   // storage event from another window
   window.emitStorage({ key: 'dsh-whale-skin:settings:v9', newValue: JSON.stringify({ contrast: 121, saturate: 111, veilOpacity: 0.2, blur: 0 }) });
   await flush();
-  assert.equal(JSON.parse(localStorage.getItem('dsh-whale-skin:settings:v9')).contrast, 140, 'passive storage event does not rewrite localStorage');
-  assert.ok(styleEl.textContent.includes('contrast(1.21)'), 'passive storage event applied to CSS');
+  assert.equal(JSON.parse(localStorage.getItem('dsh-whale-skin:settings:v9')).contrast, 132, 'passive storage event does not rewrite localStorage');
+  assert.equal(html.style['--wsk-wall-contrast'], '1.21', 'passive storage event applied via CSS variable');
 
   // URL validation via URL apply flow
   document.documentElement.lang = 'zh-CN';
@@ -332,9 +391,28 @@ test('client plugin: defaults, presets, CSS anti-fog tuning, i18n, storage sync,
   await new Promise((r) => setTimeout(r, 250));
   assert.equal(JSON.parse(localStorage.getItem('dsh-whale-skin:settings:v9')).url, 'https://example.com/pic.png');
 
-  // preset survives reload (sanitize from saved storage)
-  const env2 = (() => { return null; })();
-  void env2;
+  // user tweaks survive reload (fresh defaults must not trigger the __tuned reset)
+  const envA = makeDom();
+  envA.sandbox.__mod.apply(envA.ctx);
+  await flush();
+  const savedA = JSON.parse(envA.localStorage.getItem('dsh-whale-skin:settings:v9'));
+  assert.equal(savedA.__tuned, 3, 'default state persisted with tuning marker');
+  const alphaSlider = envA.document.body.children
+    .find((c) => c.id === 'dsh-whale-skin-panel')
+    .querySelectorAll('input')
+    .find((i) => i.getAttribute('aria-label') === '输入框底色浓度');
+  assert.ok(alphaSlider, 'composer opacity slider exists');
+  alphaSlider.value = '0.41';
+  alphaSlider.dispatch('input');
+  alphaSlider.dispatch('change');
+  await flush();
+  const savedB = envA.localStorage.getItem('dsh-whale-skin:settings:v9');
+  for (const fn of envA.cleanups) fn();
+  const envB = makeDom({ 'dsh-whale-skin:settings:v9': savedB });
+  envB.sandbox.__mod.apply(envB.ctx);
+  await flush();
+  assert.equal(envB.document.documentElement.style['--wsk-composer-alpha'], '41%', 'reloaded composer opacity survives');
+  for (const fn of envB.cleanups) fn();
 
   // cleanup
   for (const fn of cleanups) fn();

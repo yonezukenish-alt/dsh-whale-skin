@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Custom Wallpaper & Frosted Glass",
-    "description": "Custom wallpaper and chat composer skin for DeepSeek Harness with six presets and separate composer tint, opacity, blur and corner radius controls.",
+    "description": "Custom wallpaper and chat skin for DeepSeek Harness with three-panel settings (Wallpaper, Surfaces, Reading), six presets, and independent composer and sidebar controls.",
     "detail": "docs/DETAIL.md"
   }
 }

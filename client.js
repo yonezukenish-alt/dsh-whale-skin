@@ -39,12 +39,14 @@ window.__ModuleLoader__.load({
       url: '',
       composerOpacity: 0.62,
       composerBlur: 0,
-      sidebarOpacity: 0.42,
+      sidebarOpacity: 0.62,
+      sidebarColor: '#0e1b30',
       composerEdge: 0.24,
       composerRadius: 14,
       composerShadow: 0.36,
       composerColor: '#0e1b30',
       fontPreset: 'standard',
+      __tuned: 3,
     };
 
     const PRESETS = [
@@ -67,6 +69,7 @@ window.__ModuleLoader__.load({
         title: '背景皮肤', subtitle: '壁纸与输入框个性化', closeTitle: '收起',
         presetImmerse: '原画通透', presetBlue: '朦胧蓝调', presetGlass: '毛玻璃拟态', presetMidnight: '暗夜沉浸', presetPaper: '奶油纸感', presetRead: '清晰阅读',
         secWallpaper: '壁纸', secFit: '画面适配', secComposer: '聊天输入框', secWallTone: '壁纸色调与质感', secWallFeel: '壁纸质感（遮罩与色彩）', secDetails: '界面细节',
+        tabWall: '壁纸', tabSurface: '质感', tabText: '阅读', secSidebar: '左侧边栏', sidebarColorLabel: '侧边栏色调', secStyle: '风格预设',
         srcBuiltin: '默认插画', srcUpload: '本地上传', srcUrl: '图片链接',
         urlPlaceholder: '粘贴图片链接 https://…', urlAria: '图片链接', apply: '应用',
         stCompressing: '正在压缩并导入图片…', stUploadOk: '已应用本地上传图片（已保存在本机）',
@@ -74,9 +77,9 @@ window.__ModuleLoader__.load({
         stSaved: '自动保存于本机', stUnsaved: '未保存，请检查浏览器存储',
         tagBuiltin: '当前：默认插画', tagUpload: '当前：本地上传图片', tagUrl: '当前：自定义链接壁纸', tagLoading: '正在载入壁纸…',
         warnFallback: '壁纸加载失败，已临时显示默认插画。',
-        fitCover: '铺满', fitContain: '完整', fitStretch: '拉伸', posLabel: '焦点',
+        fitCover: '铺满', fitContain: '完整', fitStretch: '拉伸', posLabel: '画面焦点',
         cpClear: '清透原色', cpMist: '柔和薄雾', cpBare: '极薄透底',
-        composerColorLabel: '输入框底色色调', veilColorLabel: '遮罩色调（深色）', offText: '关闭',
+        composerColorLabel: '输入框底色', veilColorLabel: '遮罩色调', offText: '关闭',
         slComposerOpacity: '输入框底色浓度', slComposerBlur: '输入框模糊（0 = 无磨砂）', slComposerEdge: '输入框描边亮度',
         slComposerRadius: '输入框圆角', slComposerShadow: '输入框投影强度', slVeilOpacity: '壁纸遮罩浓度（越低越通透）', slSidebarTint: '侧边栏衬底',
         slBlur: '壁纸模糊', slSaturate: '壁纸饱和度', slContrast: '壁纸对比度', slOpacity: '卡片不透明度', slCardTint: '卡片底色浓度',
@@ -90,8 +93,9 @@ window.__ModuleLoader__.load({
       },
       en: {
         title: 'Wallpaper & Skin', subtitle: 'Wallpaper and composer appearance', closeTitle: 'Close',
-        presetImmerse: 'Vivid', presetBlue: 'Blue Mood', presetGlass: 'Glassmorphism', presetMidnight: 'Midnight', presetPaper: 'Soft Paper', presetRead: 'Reading',
+        presetImmerse: 'Vivid', presetBlue: 'Blue Mood', presetGlass: 'Frosted', presetMidnight: 'Midnight', presetPaper: 'Soft Paper', presetRead: 'Reading',
         secWallpaper: 'Wallpaper', secFit: 'Fit & focus', secComposer: 'Composer', secWallTone: 'Wallpaper tone & cards', secWallFeel: 'Wallpaper texture & color', secDetails: 'Details',
+        tabWall: 'Wallpaper', tabSurface: 'Surfaces', tabText: 'Reading', secSidebar: 'Sidebar', sidebarColorLabel: 'Sidebar tint', secStyle: 'Style presets',
         srcBuiltin: 'Built-in', srcUpload: 'Upload', srcUrl: 'Image URL',
         urlPlaceholder: 'Paste image URL https://…', urlAria: 'Image URL', apply: 'Apply',
         stCompressing: 'Compressing and importing image…', stUploadOk: 'Uploaded image applied (saved on this device)',
@@ -101,7 +105,7 @@ window.__ModuleLoader__.load({
         warnFallback: 'Wallpaper failed to load; showing built-in art temporarily.',
         fitCover: 'Fill', fitContain: 'Fit', fitStretch: 'Stretch', posLabel: 'Focus',
         cpClear: 'Clear', cpMist: 'Mist', cpBare: 'Minimal',
-        composerColorLabel: 'Composer tint color', veilColorLabel: 'Veil tint (dark mode)', offText: 'Off',
+        composerColorLabel: 'Composer tint', veilColorLabel: 'Veil tint', offText: 'Off',
         slComposerOpacity: 'Composer fill opacity', slComposerBlur: 'Composer blur (0 = none)', slComposerEdge: 'Composer rim brightness',
         slComposerRadius: 'Composer corner radius', slComposerShadow: 'Composer shadow', slVeilOpacity: 'Wallpaper veil (lower = clearer)', slSidebarTint: 'Sidebar tint',
         slBlur: 'Wallpaper blur', slSaturate: 'Wallpaper saturation', slContrast: 'Wallpaper contrast', slOpacity: 'Card opacity', slCardTint: 'Card tint density',
@@ -156,6 +160,8 @@ window.__ModuleLoader__.load({
       s.composerShadow = clamp(s.composerShadow, 0, 0.85, DEFAULTS.composerShadow);
       s.composerColor = typeof s.composerColor === 'string' && /^#[0-9a-f]{6}$/i.test(s.composerColor)
         ? s.composerColor.toLowerCase() : DEFAULTS.composerColor;
+      s.sidebarColor = typeof s.sidebarColor === 'string' && /^#[0-9a-f]{6}$/i.test(s.sidebarColor)
+        ? s.sidebarColor.toLowerCase() : DEFAULTS.sidebarColor;
       s.veilOpacity = clamp(s.veilOpacity, 0, 0.85, DEFAULTS.veilOpacity);
       s.veilColor = typeof s.veilColor === 'string' && /^#[0-9a-f]{6}$/i.test(s.veilColor)
         ? s.veilColor.toLowerCase() : DEFAULTS.veilColor;
@@ -176,7 +182,7 @@ window.__ModuleLoader__.load({
         const cur = localStorage.getItem(SETTINGS_KEY);
         if (cur) {
           const raw = JSON.parse(cur);
-          if (raw && raw.__tuned !== 2) Object.assign(raw, { veilOpacity: 0.45, composerOpacity: 0.62, composerColor: '#0e1b30', sidebarOpacity: 0.42, __tuned: 2 });
+          if (raw && raw.__tuned !== 3) Object.assign(raw, { veilOpacity: 0.45, composerOpacity: 0.62, composerColor: '#0e1b30', sidebarOpacity: 0.62, sidebarColor: '#0e1b30', __tuned: 3 });
           return sanitize(raw);
         }
         // Keep the existing wallpaper and crop, with fresh appearance defaults.
@@ -241,63 +247,90 @@ window.__ModuleLoader__.load({
 
     function panelCss(p, prefix, extraSelectors) {
       const scope = (sel) => `${prefix} ${sel}${extraSelectors ? extraSelectors.map((base) => `, ${base} ${sel}`).join('') : ''}`;
+      const many = (...sels) => sels.map((sel) => scope(sel)).join(', ');
       return `
-${scope('.wsk-body')} { padding: 14px 15px 13px; font-family: ${TEXT_FONT} !important; color: ${p.ink} !important; font-size: 12.5px; line-height: 1.45; }
-${scope('.wsk-head')} { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
-${scope('.wsk-title')} { font-family: ${TEXT_FONT} !important; font-size: 15px; font-weight: 600; color: ${p.ink} !important; }
-${scope('.wsk-subtitle')} { font-size: 11px; color: ${p.sub} !important; margin-top: 2px; }
-${scope('.wsk-close')} { border: 0; background: transparent !important; color: ${p.sub} !important; cursor: pointer; font-size: 16px; padding: 0 3px; line-height: 1.2; font-family: ${TEXT_FONT} !important; }
-${scope('.wsk-close:hover')} { color: ${p.accent} !important; }
-${scope('.wsk-presets')} { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
-${scope('.wsk-color-grid')} { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-${scope('input[type="color"]')} { width: 100%; height: 28px; padding: 2px; border: 1px solid ${p.border} !important; border-radius: 7px; background: ${p.inputBg} !important; cursor: pointer; }
+${scope('.wsk-body')} { padding: 18px 10px 16px; font-family: ${TEXT_FONT} !important; color: ${p.ink} !important; font-size: 12.5px; line-height: 1.5; }
+${scope('.wsk-head')} { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+${scope('.wsk-title')} { font-family: ${TEXT_FONT} !important; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: ${p.ink} !important; }
+${scope('.wsk-subtitle')} { font-size: 11.5px; color: ${p.sub} !important; margin-top: 3px; }
+${scope('.wsk-close')} { width: 28px; height: 28px; border: 0; border-radius: 7px; background: transparent !important; color: ${p.sub} !important; cursor: pointer; font-size: 17px; padding: 0; line-height: 1; display: inline-flex; align-items: center; justify-content: center; font-family: ${TEXT_FONT} !important; transition: background-color .15s ease, color .15s ease; }
+${scope('.wsk-close:hover')} { color: ${p.accent} !important; background: ${p.btnBg} !important; }
+${scope('.wsk-tabpage')} { display: flex; flex-direction: column; gap: 22px; }
+${scope('.wsk-section')} { display: flex; flex-direction: column; gap: 10px; }
+${scope('.wsk-stack')} { display: flex; flex-direction: column; gap: 10px; }
+${scope('.wsk-group')} { display: flex; flex-direction: column; padding: 0 12px; border: 1px solid ${p.border}; border-radius: 12px; background: color-mix(in srgb, ${p.ink} 3.5%, transparent); }
+${scope('.wsk-presets')} { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 ${scope('.wsk-btn')} {
-  min-height: 28px; padding: 4px 8px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  min-height: 32px; padding: 6px 10px; border-radius: 8px; white-space: nowrap;
   border: 1px solid ${p.border} !important;
   background: ${p.btnBg} !important; color: ${p.ink} !important;
-  cursor: pointer; font-family: ${TEXT_FONT} !important; font-size: 12px; font-weight: 500;
-  transition: border-color .15s ease, color .15s ease;
+  cursor: pointer; font-family: ${TEXT_FONT} !important; font-size: 12px; font-weight: 500; line-height: 1.2;
+  transition: border-color .15s ease, color .15s ease, background-color .15s ease;
 }
-${scope('.wsk-btn:hover')} { border-color: ${p.accent} !important; color: ${p.accent} !important; }
+${scope('.wsk-btn:hover')} { border-color: ${p.accent} !important; color: ${p.accent} !important; background: color-mix(in srgb, ${p.accent} 8%, ${p.btnBg}) !important; }
 ${scope('.wsk-btn[data-active="true"]')} { border-color: ${p.accent} !important; color: ${p.accent} !important; background: ${p.activeBg} !important; }
-${scope('.wsk-sec')} { margin: 13px 0 7px; font-size: 11px; font-weight: 600; letter-spacing: .06em; color: ${p.sub} !important; }
-${scope('.wsk-preview')} { height: 74px; border-radius: 10px; border: 1px solid ${p.border} !important; background-size: cover; background-position: center; position: relative; overflow: hidden; margin-bottom: 7px; }
-${scope('.wsk-preview-tag')} { position: absolute; left: 7px; bottom: 6px; font-size: 11.5px; line-height: 1.3; padding: 2px 7px; border-radius: 6px; background: rgba(25, 23, 20, 0.78) !important; color: #fffaf0 !important; }
-${scope('.wsk-src-btns')} { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-${scope('.wsk-url-row')} { display: flex; gap: 6px; margin-top: 7px; }
+${scope('.wsk-btn:disabled')} { opacity: .55; cursor: default; }
+${many('.wsk-btn:focus-visible', '.wsk-close:focus-visible', '.wsk-seg button:focus-visible', '.wsk-grid button:focus-visible', '.wsk-toggle-row:focus-visible', '.wsk-reset:focus-visible', '.wsk-swatch:focus-within')} { outline: 2px solid ${p.accent}; outline-offset: 1px; }
+${scope('.wsk-sec')} { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .02em; line-height: 18px; color: ${p.sub} !important; }
+${scope('.wsk-sec::after')} { content: ""; flex: 1; height: .5px; background: ${p.border}; }
+${scope('.wsk-preview')} { height: 108px; border-radius: 10px; border: 1px solid ${p.border} !important; background-size: cover; background-position: center; position: relative; overflow: hidden; }
+${scope('.wsk-preview-tag')} { position: absolute; left: 8px; bottom: 8px; font-size: 11px; line-height: 1.35; padding: 3px 8px; border-radius: 6px; background: rgba(14, 24, 40, 0.82) !important; color: #f2f5fb !important; }
+${scope('.wsk-src-btns')} { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+${scope('.wsk-url-row')} { display: flex; gap: 8px; }
 ${scope('.wsk-input')} {
-  flex: 1; min-width: 0; height: 29px; padding: 0 9px; border-radius: 8px;
+  box-sizing: border-box; flex: 1; min-width: 0; height: 32px; padding: 0 10px; border-radius: 8px;
   border: 1px solid ${p.border} !important; background: ${p.inputBg} !important;
-  color: ${p.ink} !important; font-family: ${TEXT_FONT} !important; font-size: 12px; outline: none;
+  color: ${p.ink} !important; font-family: ${TEXT_FONT} !important; font-size: 12.5px; outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
 }
-${scope('.wsk-input:focus')} { border-color: ${p.accent} !important; }
-${scope('.wsk-status')} { font-size: 11px; color: ${p.sub} !important; margin-top: 6px; }
+${scope('.wsk-input:focus')} { border-color: ${p.accent} !important; box-shadow: 0 0 0 3px color-mix(in srgb, ${p.accent} 16%, transparent); }
+${scope('.wsk-input::placeholder')} { color: color-mix(in srgb, ${p.sub} 75%, transparent); }
+${scope('.wsk-status')} { font-size: 11.5px; color: ${p.sub} !important; line-height: 1.45; }
 ${scope('.wsk-status[data-error="true"]')} { color: #f08075 !important; }
 ${scope('.wsk-status:empty')} { display: none; }
-${scope('.wsk-fit-row')} { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-${scope('.wsk-seg')} { display: inline-flex; padding: 2px; border-radius: 9px; background: ${p.segBg} !important; gap: 2px; flex: 1; }
-${scope('.wsk-seg button')} { flex: 1; height: 25px; border: 0; border-radius: 7px; background: transparent !important; color: ${p.sub} !important; font-family: ${TEXT_FONT} !important; font-size: 12px; cursor: pointer; }
-${scope('.wsk-seg button[data-active="true"]')} { background: ${p.segActiveBg} !important; color: ${p.ink} !important; font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.22); }
-${scope('.wsk-pos-wrap')} { display: flex; align-items: center; gap: 8px; }
-${scope('.wsk-pos-label')} { font-size: 11px; color: ${p.sub} !important; }
-${scope('.wsk-grid')} { display: grid; grid-template-columns: repeat(3, 10px); grid-template-rows: repeat(3, 10px); gap: 3px; padding: 4px; border-radius: 8px; background: ${p.segBg} !important; }
+${scope('.wsk-fit-row')} { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+${scope('.wsk-seg')} { display: inline-flex; align-items: center; width: 100%; box-sizing: border-box; padding: 3px; border-radius: 9px; background: ${p.segBg} !important; gap: 2px; }
+${scope('.wsk-seg button')} { flex: 1; min-width: 0; height: 28px; padding: 0 8px; white-space: nowrap; border: 0; border-radius: 6px; background: transparent !important; color: ${p.sub} !important; font-family: ${TEXT_FONT} !important; font-size: 12px; font-weight: 500; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+${scope('.wsk-seg button:hover')} { color: ${p.ink} !important; }
+${scope('.wsk-seg button[data-active="true"]')} { background: ${p.segActiveBg} !important; color: ${p.ink} !important; font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.24); }
+${scope('.wsk-seg.wsk-tabs')} { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 14px; }
+${scope('.wsk-seg.wsk-tabs button')} { display: inline-flex; align-items: center; justify-content: center; height: 30px !important; font-size: 12px !important; padding: 0 6px; min-width: 0; white-space: nowrap; }
+${scope('.wsk-pos-wrap')} { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+${scope('.wsk-pos-label')} { font-size: 12px; color: ${p.ink} !important; }
+${scope('.wsk-grid')} { display: grid; grid-template-columns: repeat(3, 14px); grid-template-rows: repeat(3, 14px); gap: 4px; padding: 5px; border-radius: 8px; background: ${p.segBg} !important; }
 ${scope('.wsk-grid button')} { padding: 0; border: 0; border-radius: 3px; background: ${p.gridDot} !important; cursor: pointer; }
 ${scope('.wsk-grid button[data-active="true"]')} { background: ${p.accent} !important; }
-${scope('.ws-row')} { margin: 8px 0; content-visibility: auto; contain-intrinsic-size: auto 46px; }
-${scope('.ws-label')} { display: flex; justify-content: space-between; margin-bottom: 3px; font-size: 12px; }
+${scope('.ws-row')} { box-sizing: border-box; margin: 0; padding: 11px 0; min-height: 66px; border-bottom: .5px solid ${p.border}; }
+${scope('.wsk-group > :last-child')} { border-bottom: 0 !important; }
+${scope('.ws-label')} { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 12.5px; line-height: 18px; }
 ${scope('.ws-label span')} { color: ${p.ink} !important; }
 ${scope('.ws-label .ws-val')} { color: ${p.sub} !important; font-variant-numeric: tabular-nums; font-size: 12px; }
-${scope('input[type="range"]')} { width: 100%; margin: 0; accent-color: ${p.accent} !important; cursor: pointer; height: 16px; background: transparent !important; }
-${scope('.wsk-toggle-row')} { width: 100%; border: none; background: transparent !important; font: inherit; display: flex; align-items: center; justify-content: space-between; padding: 6px 0; font-size: 12px; cursor: pointer; gap: 10px; }
+${scope('input[type="range"]')} { -webkit-appearance: none; appearance: none; width: 100%; margin: 0; cursor: pointer; height: 20px; background: transparent !important; display: block; }
+${scope('input[type="range"]::-webkit-slider-runnable-track')} { height: 6px; border-radius: 999px; background: linear-gradient(to right, ${p.accent} 0 var(--wsk-fill, 50%), color-mix(in srgb, ${p.ink} 14%, transparent) var(--wsk-fill, 50%) 100%); }
+${scope('input[type="range"]::-webkit-slider-thumb')} { -webkit-appearance: none; appearance: none; width: 15px; height: 15px; margin-top: -4.5px; border-radius: 50%; background: #fffdf8 !important; border: 2px solid ${p.accent} !important; box-shadow: 0 1px 3px rgba(0,0,0,0.32); transition: box-shadow .15s ease; }
+${scope('input[type="range"]:hover::-webkit-slider-thumb')} { box-shadow: 0 0 0 4px color-mix(in srgb, ${p.accent} 20%, transparent), 0 1px 3px rgba(0,0,0,0.32); }
+${scope('input[type="range"]:focus-visible')} { outline: none; }
+${scope('input[type="range"]:focus-visible::-webkit-slider-thumb')} { box-shadow: 0 0 0 4px color-mix(in srgb, ${p.accent} 30%, transparent); }
+${scope('.wsk-color-row')} { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+${scope('.wsk-color-row > span')} { font-size: 12.5px; color: ${p.ink} !important; }
+${scope('.wsk-swatch')} { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 5px; border-radius: 8px; border: 1px solid ${p.border}; background: ${p.inputBg} !important; cursor: pointer; transition: border-color .15s ease; }
+${scope('.wsk-swatch:hover')} { border-color: ${p.accent}; }
+${scope('.wsk-swatch input[type="color"]')} { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 5px; overflow: hidden; background: transparent !important; cursor: pointer; display: block; }
+${scope('.wsk-swatch input[type="color"]::-webkit-color-swatch-wrapper')} { padding: 0; }
+${scope('.wsk-swatch input[type="color"]::-webkit-color-swatch')} { border: none; border-radius: 4px; }
+${scope('.wsk-hex')} { font-size: 11.5px; color: ${p.sub} !important; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+${scope('.wsk-toggle-row')} { box-sizing: border-box; width: 100%; min-height: 66px; margin: 0; border: 0; border-bottom: .5px solid ${p.border}; background: transparent !important; font: inherit; display: flex; align-items: center; justify-content: space-between; padding: 11px 0; line-height: 18px; font-size: 12.5px; cursor: pointer; gap: 10px; text-align: left; }
 ${scope('.wsk-toggle-row > span')} { color: ${p.ink} !important; }
-${scope('.wsk-switch')} { position: relative; width: 30px; height: 18px; border-radius: 999px; flex-shrink: 0; background: ${p.switchOff} !important; border: 0; padding: 0; cursor: pointer; transition: background .15s ease; }
-${scope('.wsk-switch::after')} { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fffdf8 !important; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: transform .15s ease; }
+${scope('.wsk-toggle-row:hover > span')} { color: ${p.accent} !important; }
+${scope('.wsk-switch')} { position: relative; width: 32px; height: 19px; border-radius: 999px; flex-shrink: 0; background: ${p.switchOff} !important; border: 0; padding: 0; cursor: pointer; transition: background .15s ease; }
+${scope('.wsk-switch::after')} { content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: #fffdf8 !important; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: transform .15s ease; }
 ${scope('.wsk-switch[data-on="true"]')} { background: ${p.accent} !important; }
-${scope('.wsk-switch[data-on="true"]::after')} { transform: translateX(12px); }
-${scope('.wsk-foot')} { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid ${p.border} !important; }
-${scope('.wsk-reset')} { border: 0; background: transparent !important; color: ${p.sub} !important; cursor: pointer; font-size: 12px; padding: 2px 0; font-family: ${TEXT_FONT} !important; }
+${scope('.wsk-switch[data-on="true"]::after')} { transform: translateX(13px); }
+${scope('.wsk-foot')} { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding-top: 12px; border-top: .5px solid ${p.border}; }
+${scope('.wsk-reset')} { border: 0; background: transparent !important; color: ${p.sub} !important; cursor: pointer; font-size: 12px; padding: 4px 0; font-family: ${TEXT_FONT} !important; transition: color .15s ease; }
 ${scope('.wsk-reset:hover')} { color: ${p.accent} !important; }
-${scope('.wsk-note')} { font-size: 11.5px; color: ${p.sub} !important; opacity: 0.9; }
+${scope('.wsk-note')} { font-size: 11px; color: ${p.sub} !important; opacity: 0.9; }
 `;
     }
 
@@ -314,27 +347,22 @@ ${scope('.wsk-note')} { font-size: 11.5px; color: ${p.sub} !important; opacity: 
       // and the empty conversation header. Blend the rail tint in horizontally.
       const clampAlpha = (v) => Math.min(0.85, Math.max(0, v));
       const wash = opacity => `color-mix(in srgb, var(--wsk-paper) ${pct(opacity)}, transparent)`;
-      const veilGradient = wash(clampAlpha(s.veilOpacity));
-      const darkVeilGradient = wash(clampAlpha(Math.max(s.veilOpacity, 0.38)));
-      const darkBright = (Math.min(0.86, Math.max(0.56, 0.7 + (s.veilOpacity - 0.42) * 0.12))).toFixed(3);
-      const filters = [];
-      if (s.blur > 0) filters.push(`blur(${s.blur}px)`);
-      if (s.saturate !== 100) filters.push(`saturate(${s.saturate / 100})`);
-      if (s.contrast !== 100) filters.push(`contrast(${s.contrast / 100})`);
-      const wallFilter = filters.length ? filters.join(' ') : 'none';
-      const darkWallFilter = [...filters, `brightness(${darkBright})`].join(' ');
-      const composerAlpha = s.composerOpacity;
-      const composerBlurCss = s.composerBlur > 0 ? `blur(${s.composerBlur}px) saturate(125%)` : 'none';
-      const composerRimLight = s.hairline ? `rgba(168,206,255,${s.composerEdge})` : 'transparent';
-      const composerRimWarm = s.hairline ? `rgba(40,64,100,${s.composerEdge})` : 'transparent';
-      const composerShadowCss = `0 10px 32px rgba(4,10,22,${s.composerShadow}), inset 0 1px 0 rgba(168,206,255,${(s.composerEdge * 0.7).toFixed(3)})`;
+      const veilGradient = 'color-mix(in srgb, var(--wsk-paper) var(--wsk-veil-alpha, 45%), transparent)';
+      const darkVeilGradient = 'color-mix(in srgb, var(--wsk-paper) var(--wsk-dark-veil-alpha, 45%), transparent)';
+      const wallFilter = 'blur(var(--wsk-wall-blur, 0px)) saturate(var(--wsk-wall-saturate, 1.18)) contrast(var(--wsk-wall-contrast, 1.08))';
+      const darkWallFilter = 'blur(var(--wsk-wall-blur, 0px)) saturate(var(--wsk-wall-saturate, 1.18)) contrast(var(--wsk-wall-contrast, 1.08)) brightness(var(--wsk-dark-bright, 0.7))';
+      const composerAlpha = 'var(--wsk-composer-alpha)';
+      const composerBlurCss = 'var(--wsk-composer-blur-fx, none)';
+      const composerRimLight = s.hairline ? 'var(--wsk-composer-rim)' : 'transparent';
+      const composerRimWarm = s.hairline ? 'var(--wsk-composer-rim-warm)' : 'transparent';
+      const composerShadowCss = '0 10px 32px rgba(4,10,22,var(--wsk-composer-shadow-alpha)), inset 0 1px 0 var(--wsk-composer-rim-inner)';
       const textFont = fontStack(s.fontPreset);
       const composerTextGuard = s.protect
         ? '0 1px 3px rgba(4,11,24,0.85), 0 0 6px rgba(4,11,24,0.5)'
         : 'none';
-      const elevatedAlpha = Math.min(0.96, s.opacity + s.cardTint);
-      const popoverAlpha = s.protect ? Math.max(s.opacity, 0.92) : Math.max(s.opacity, 0.85);
-      const codeAlpha = s.protect ? Math.max(s.opacity, 0.76) : s.opacity;
+      const elevatedAlpha = 'var(--wsk-elevated-alpha)';
+      const popoverAlpha = 'var(--wsk-popover-alpha)';
+      const codeAlpha = 'var(--wsk-code-alpha)';
 
       const COLS = [
         'aside',
@@ -386,9 +414,9 @@ ${scope('.wsk-note')} { font-size: 11.5px; color: ${p.sub} !important; opacity: 
         segBg: 'rgba(120,100,80,0.1)', segActiveBg: '#fffdf8', gridDot: 'rgba(120,100,80,0.3)', switchOff: 'rgba(140,125,110,0.32)',
       };
       const darkPanel = {
-        ink: '#f7f3ec', sub: '#d2cabf', accent: '#bdd9ff', border: 'rgba(255,248,235,0.14)',
-        btnBg: 'rgba(255,250,240,0.08)', activeBg: 'rgba(118,160,213,0.20)', inputBg: 'rgba(20,19,18,0.55)',
-        segBg: 'rgba(255,250,240,0.08)', segActiveBg: '#3a3733', gridDot: 'rgba(255,250,240,0.24)', switchOff: 'rgba(140,125,110,0.32)',
+        ink: '#f2f5fb', sub: '#b8c6dc', accent: '#9ec5ff', border: 'rgba(158,197,255,0.13)',
+        btnBg: 'rgba(158,197,255,0.07)', activeBg: 'rgba(118,166,230,0.2)', inputBg: 'rgba(9,16,28,0.5)',
+        segBg: 'rgba(158,197,255,0.08)', segActiveBg: '#2a4062', gridDot: 'rgba(158,197,255,0.24)', switchOff: 'rgba(130,150,185,0.32)',
       };
 
       return `
@@ -443,11 +471,11 @@ ${PBD} {
   --dsw-specific-sidebar-tint: transparent !important;
   --dsw-specific-sidebar-wash-top: transparent !important;
   --dsw-specific-sidebar-wash-bottom: transparent !important;
-  --dsw-specific-input-major: color-mix(in srgb, #fffdf8 ${pct(composerAlpha)}, transparent) !important;
-  --dsw-specific-bubble: color-mix(in srgb, #fbf8f1 ${pct(Math.max(elevatedAlpha, 0.78))}, transparent) !important;
-  --dsw-alias-markdown-code-block: color-mix(in srgb, #f1ede4 ${pct(codeAlpha)}, transparent) !important;
-  --dsw-alias-markdown-code-block-banner: color-mix(in srgb, #f1ede4 ${pct(codeAlpha)}, transparent) !important;
-  --dsw-alias-markdown-inline-code: color-mix(in srgb, #f1ede4 ${pct(codeAlpha)}, transparent) !important;
+  --dsw-specific-input-major: color-mix(in srgb, #fffdf8 ${composerAlpha}, transparent) !important;
+  --dsw-specific-bubble: color-mix(in srgb, #fbf8f1 var(--wsk-bubble-alpha), transparent) !important;
+  --dsw-alias-markdown-code-block: color-mix(in srgb, #f1ede4 ${codeAlpha}, transparent) !important;
+  --dsw-alias-markdown-code-block-banner: color-mix(in srgb, #f1ede4 ${codeAlpha}, transparent) !important;
+  --dsw-alias-markdown-inline-code: color-mix(in srgb, #f1ede4 ${codeAlpha}, transparent) !important;
 }
 
 ${dpbd('')} {
@@ -463,20 +491,20 @@ ${dpbd('')} {
   --dsh-claude-sidebar-canvas: transparent !important;
   --wsk-edge: rgba(5,13,28,.88);
   --wsk-accent: #bed9ff;
-  --dsw-specific-input-major: color-mix(in srgb, ${s.composerColor} ${pct(composerAlpha)}, transparent) !important;
-  --dsw-alias-button-elevated-fill: color-mix(in srgb, ${s.composerColor} 88%, transparent) !important;
-  --dsw-alias-button-floating-fill: color-mix(in srgb, ${s.composerColor} 88%, transparent) !important;
-  --dsw-specific-bubble: color-mix(in srgb, #1a2a42 ${pct(Math.max(elevatedAlpha, 0.58))}, transparent) !important;
-  --dsw-alias-markdown-code-block: color-mix(in srgb, #122036 ${pct(codeAlpha)}, transparent) !important;
-  --dsw-alias-markdown-code-block-banner: color-mix(in srgb, #122036 ${pct(codeAlpha)}, transparent) !important;
-  --dsw-alias-markdown-inline-code: color-mix(in srgb, #122036 ${pct(codeAlpha)}, transparent) !important;
+  --dsw-specific-input-major: color-mix(in srgb, var(--wsk-composer-color, ${s.composerColor}) ${composerAlpha}, transparent) !important;
+  --dsw-alias-button-elevated-fill: color-mix(in srgb, var(--wsk-composer-color, ${s.composerColor}) 88%, transparent) !important;
+  --dsw-alias-button-floating-fill: color-mix(in srgb, var(--wsk-composer-color, ${s.composerColor}) 88%, transparent) !important;
+  --dsw-specific-bubble: color-mix(in srgb, #1a2a42 var(--wsk-bubble-alpha-dark), transparent) !important;
+  --dsw-alias-markdown-code-block: color-mix(in srgb, #122036 ${codeAlpha}, transparent) !important;
+  --dsw-alias-markdown-code-block-banner: color-mix(in srgb, #122036 ${codeAlpha}, transparent) !important;
+  --dsw-alias-markdown-inline-code: color-mix(in srgb, #122036 ${codeAlpha}, transparent) !important;
 }
 
 /* Static GPU wallpaper layer: filter computed once, never re-blurred on scroll */
 ${PBD}::before {
   content: "" !important;
   position: fixed !important;
-  inset: ${s.blur > 0 ? '-32px' : '0'} !important;
+  inset: var(--wsk-wall-inset, 0px) !important;
   z-index: -2 !important;
   pointer-events: none !important;
   display: block !important;
@@ -520,19 +548,44 @@ ${COLS} {
   background-image: none !important;
 }
 
-${PBD} :is([data-pane="sidebar"], [data-slot="sidebar"], [data-dsh-claude-part~="sidebar-root"], span[style*="--dsw-specific-sidebar-fill"], [data-side="sidebar"], .dshDesktopSidebarSurface, [data-dsh-claude-holds~="sidebar-column"], [data-slot="sidebar-column"], [class*="_sidebarCol"]) {
-  background-color: color-mix(in srgb, #fffaf1 ${pct(s.sidebarOpacity)}, transparent) !important;
+${PBD} [data-dsh-claude-part~="layout-frame"] {
+  background-color: transparent !important;
   background-image: none !important;
+}
+${PBD} :is([data-dsh-claude-part~="sidebar-column"], [data-slot="sidebar-column"], [class$="_sidebarCol"], [class*="_sidebarCol "]) {
+  background-color: color-mix(in srgb, #fffdf8 var(--wsk-sidebar-alpha), transparent) !important;
+  background-image: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: 0 -40px 0 0 color-mix(in srgb, #fffdf8 var(--wsk-sidebar-alpha), transparent) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+${dpbd(' :is([data-dsh-claude-part~="sidebar-column"], [data-slot="sidebar-column"], [class$="_sidebarCol"], [class*="_sidebarCol "])')} {
+  background-color: color-mix(in srgb, var(--wsk-sidebar-color, ${s.sidebarColor}) var(--wsk-sidebar-alpha), transparent) !important;
+  background-image: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: 0 -40px 0 0 color-mix(in srgb, var(--wsk-sidebar-color, ${s.sidebarColor}) var(--wsk-sidebar-alpha), transparent) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+${PBD} :is([data-pane="sidebar"], [data-slot="sidebar"], [data-dsh-claude-part~="sidebar-root"], span[style*="--dsw-specific-sidebar-fill"], [data-side="sidebar"], .dshDesktopSidebarSurface, [data-dsh-claude-part~="logo-row"]) {
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-${dpbd(' :is([data-pane="sidebar"], [data-slot="sidebar"], [data-dsh-claude-part~="sidebar-root"], span[style*="--dsw-specific-sidebar-fill"], [data-side="sidebar"], .dshDesktopSidebarSurface, [data-dsh-claude-holds~="sidebar-column"], [data-slot="sidebar-column"], [class*="_sidebarCol"])')} {
-  background-color: color-mix(in srgb, ${s.veilColor} ${pct(s.sidebarOpacity)}, transparent) !important;
+${PBD} [data-dsh-claude-part~="layout-frame"] :is([class$="_handle"], [class*="_handle "]),
+${PBD} [data-dsh-claude-part~="layout-frame"] :is([class$="_handle"], [class*="_handle "])::before,
+${PBD} [data-dsh-claude-part~="layout-frame"] :is([class$="_handle"], [class*="_handle "])::after {
+  background: transparent !important;
+  background-color: transparent !important;
   background-image: none !important;
+  border-color: transparent !important;
   box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
 }
 ${PBD} :is([data-rightbar-col], [data-slot="rightbar-column"], [data-dsh-claude-holds~="rightbar-column"]) {
   background-color: transparent !important;
@@ -556,25 +609,25 @@ ${PSEUDO} {
 }
 
 ${CARD_SEL} {
-  background-color: color-mix(in srgb, #fbf8f1 ${pct(elevatedAlpha)}, transparent) !important;
+  background-color: color-mix(in srgb, #fbf8f1 ${elevatedAlpha}, transparent) !important;
   background-image: none !important;
   border-color: ${s.hairline ? 'rgba(90,72,50,0.14)' : 'transparent'} !important;
 }
 ${CARD_DARK_SEL} {
-  background-color: color-mix(in srgb, #1a2a42 ${pct(Math.max(elevatedAlpha, 0.52))}, transparent) !important;
+  background-color: color-mix(in srgb, #1a2a42 var(--wsk-elevated-dark), transparent) !important;
   border-color: ${s.hairline ? 'rgba(168,206,255,0.2)' : 'transparent'} !important;
 }
 
 ${PBD} [data-composer-card] {
-  background-color: color-mix(in srgb, #fffdf8 ${pct(composerAlpha)}, transparent) !important;
+  background-color: color-mix(in srgb, #fffdf8 ${composerAlpha}, transparent) !important;
   background-image: none !important;
   backdrop-filter: ${composerBlurCss} !important;
   -webkit-backdrop-filter: ${composerBlurCss} !important;
-  border-radius: ${s.composerRadius}px !important;
+  border-radius: var(--wsk-composer-radius, 14px) !important;
   box-shadow: ${composerShadowCss} !important;
   border-color: ${composerRimWarm} !important;
-  --dsw-specific-input-major: color-mix(in srgb, #fffdf8 ${pct(composerAlpha)}, transparent) !important;
-  --dsh-claude-input-surface: color-mix(in srgb, #fffdf8 ${pct(composerAlpha)}, transparent) !important;
+  --dsw-specific-input-major: color-mix(in srgb, #fffdf8 ${composerAlpha}, transparent) !important;
+  --dsh-claude-input-surface: color-mix(in srgb, #fffdf8 ${composerAlpha}, transparent) !important;
   --dsh-claude-input-ink-primary: #161616 !important;
   --dsh-claude-input-ink-secondary: #4b5563 !important;
   --dsh-claude-input-ink-tertiary: #6b7280 !important;
@@ -589,10 +642,10 @@ ${LBD} [data-composer-card] textarea::placeholder {
   text-shadow: none !important;
 }
 ${dpbd(' [data-composer-card]')} {
-  background-color: color-mix(in srgb, ${s.composerColor} ${pct(composerAlpha)}, transparent) !important;
+  background-color: color-mix(in srgb, var(--wsk-composer-color, ${s.composerColor}) ${composerAlpha}, transparent) !important;
   border-color: ${composerRimLight} !important;
-  --dsw-specific-input-major: color-mix(in srgb, ${s.composerColor} ${pct(composerAlpha)}, transparent) !important;
-  --dsh-claude-input-surface: color-mix(in srgb, ${s.composerColor} ${pct(composerAlpha)}, transparent) !important;
+  --dsw-specific-input-major: color-mix(in srgb, var(--wsk-composer-color, ${s.composerColor}) ${composerAlpha}, transparent) !important;
+  --dsh-claude-input-surface: color-mix(in srgb, var(--wsk-composer-color, ${s.composerColor}) ${composerAlpha}, transparent) !important;
   --dsh-claude-input-ink-primary: #f3f7ff !important;
   --dsh-claude-input-ink-secondary: #d5e1f3 !important;
   --dsh-claude-input-ink-tertiary: #b9cbe4 !important;
@@ -618,13 +671,13 @@ ${dpbd(' [data-composer-card] textarea::placeholder')} {
 }
 
 ${PBD} :is(${POP_SEL}) {
-  background-color: color-mix(in srgb, #fbf8f1 ${pct(popoverAlpha)}, transparent) !important;
+  background-color: color-mix(in srgb, #fbf8f1 ${popoverAlpha}, transparent) !important;
   background-image: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 ${dpbd(` :is(${POP_SEL})`)} {
-  background-color: color-mix(in srgb, #17263c ${pct(popoverAlpha)}, transparent) !important;
+  background-color: color-mix(in srgb, #17263c ${popoverAlpha}, transparent) !important;
 }
 
 ${PBD}, ${PBD} :where(#root, button, input, textarea, select, [contenteditable="true"]) {
@@ -720,21 +773,21 @@ ${dpbd(' #root .wsk-greeting > svg')} { color: #ffda92; }
 }
 
 #dsh-whale-skin-panel {
-  display: none; width: min(320px, calc(100vw - 24px)); max-height: calc(100vh - 72px); overflow-y: auto;
+  display: none; width: min(348px, calc(100vw - 24px)); max-height: calc(100vh - 72px); overflow-y: auto;
   box-sizing: border-box; inset: auto; margin: 0; padding: 0; overscroll-behavior: contain;
-  scrollbar-gutter: stable; contain: layout style;
-  border-radius: 12px; position: fixed; z-index: 2147483000;
+  scrollbar-gutter: stable both-edges; contain: layout style;
+  border-radius: 14px; position: fixed; z-index: 2147483000;
 }
 #dsh-whale-skin-panel[data-open="true"] {
   display: block; transform: translate3d(0, 0, 0); backface-visibility: hidden; will-change: scroll-position;
 }
 ${H} #dsh-whale-skin-panel {
-  background: rgba(251, 248, 241, ${Math.max(0.97, popoverAlpha)}) !important;
+  background: rgba(251, 248, 241, var(--wsk-popover-solid-alpha, 0.97)) !important;
   border: 1px solid rgba(90,72,50,0.16); box-shadow: 0 16px 44px rgba(0,0,0,0.28);
 }
 ${HD} #dsh-whale-skin-panel {
-  background: rgba(36, 35, 33, ${Math.max(0.97, popoverAlpha)}) !important;
-  border: 1px solid rgba(255,248,235,0.14); box-shadow: 0 16px 44px rgba(0,0,0,0.42);
+  background: rgba(16, 26, 44, var(--wsk-popover-solid-alpha, 0.97)) !important;
+  border: 1px solid rgba(158,197,255,0.16); box-shadow: 0 20px 52px rgba(0,0,0,0.46);
 }
 
 ${panelCss(lightPanel, `${H} #dsh-whale-skin-panel`)}
@@ -778,6 +831,19 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
         if (disposed) return;
         onChange(state, effectiveUrl());
         for (const fn of [...listeners]) fn(state);
+      }
+
+      let onLiveFn = null;
+      function setLive(patch) {
+        if (disposed) return;
+        state = sanitize({ ...state, ...patch });
+        schedulePersist();
+        if (onLiveFn) onLiveFn(state, patch);
+      }
+      function commitLive() {
+        if (disposed) return;
+        flushPersist();
+        emit();
       }
 
       function nextSource() {
@@ -824,6 +890,9 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
         subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
         refresh() { emit(); },
         flushPersist,
+        setLive,
+        commitLive,
+        set onLive(fn) { onLiveFn = fn; },
         set(patch) {
           if (disposed) return;
           if (patch.source) nextSource();
@@ -923,6 +992,8 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
       };
     }
 
+    let activePanelTab = 'wall';
+
     function renderPanel(container, store, opts) {
       const options = Object.assign({ showHeader: true, onClose: null }, opts || {});
       const root = document.createElement('div');
@@ -943,10 +1014,13 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
         return b;
       }
 
+      const secTitles = {};
       function sectionTitle(key) {
+        if (secTitles[key]) return secTitles[key];
         const el = document.createElement('div');
         el.className = 'wsk-sec';
         bind(el, key);
+        secTitles[key] = el;
         return el;
       }
 
@@ -1137,33 +1211,41 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
       root.appendChild(fitRow);
 
       root.appendChild(sectionTitle('secWallTone'));
-      const colorGrid = document.createElement('div');
-      colorGrid.className = 'wsk-color-grid';
+      const colorRows = {};
+      const colorFields = {};
       const makeColorField = (labelKey, prop) => {
         const wrap = document.createElement('div');
-        wrap.className = 'ws-row';
-        const label = document.createElement('div');
-        label.className = 'ws-label';
+        wrap.className = 'ws-row wsk-color-row';
         const name = document.createElement('span');
         bind(name, labelKey);
-        label.appendChild(name);
+        const swatch = document.createElement('label');
+        swatch.className = 'wsk-swatch';
         const input = document.createElement('input');
         input.type = 'color';
+        input.value = store.get()[prop];
         input.setAttribute('aria-label', t(labelKey));
         bindings.push({ el: input, key: labelKey, attr: 'ariaLabel' });
-        input.addEventListener('input', () => store.set({ [prop]: input.value }));
-        wrap.append(label, input);
-        colorGrid.appendChild(wrap);
+        const hex = document.createElement('span');
+        hex.className = 'wsk-hex';
+        hex.textContent = String(store.get()[prop]).toUpperCase();
+        input.addEventListener('input', () => {
+          hex.textContent = input.value.toUpperCase();
+          store.setLive({ [prop]: input.value });
+        });
+        input.addEventListener('change', () => store.commitLive());
+        swatch.append(input, hex);
+        wrap.append(name, swatch);
+        colorRows[prop] = wrap;
+        colorFields[prop] = { input, hex };
         return input;
       };
-      const veilColorInput = makeColorField('veilColorLabel', 'veilColor');
-      const colorInput = makeColorField('composerColorLabel', 'composerColor');
-      root.appendChild(colorGrid);
+      makeColorField('veilColorLabel', 'veilColor');
+      makeColorField('composerColorLabel', 'composerColor');
+      makeColorField('sidebarColorLabel', 'sidebarColor');
 
       root.appendChild(sectionTitle('secComposer'));
       const composerPresetsRow = document.createElement('div');
-      composerPresetsRow.className = 'wsk-presets3';
-      composerPresetsRow.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;';
+      composerPresetsRow.className = 'wsk-presets';
       const composerPresetBtns = COMPOSER_PRESETS.map((pr) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -1213,25 +1295,26 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
         input.step = String(d.step);
         input.value = String(store.get()[d.key]);
         val.textContent = d.fmt(store.get()[d.key]);
+        const fillPct = () => `${((Number(input.value) - d.min) / (d.max - d.min || 1)) * 100}%`;
+        input.style.setProperty('--wsk-fill', fillPct());
         input.addEventListener('input', () => {
           const v = Number(input.value);
           val.textContent = d.fmt(v);
-          store.set({ [d.key]: v });
+          input.style.setProperty('--wsk-fill', fillPct());
+          store.setLive({ [d.key]: v });
         });
-        input.addEventListener('change', () => store.flushPersist());
+        input.addEventListener('change', () => store.commitLive());
+        input.addEventListener('pointerup', () => store.flushPersist());
         wrap.append(label, input);
         root.appendChild(wrap);
-        return { d, input, val };
+        return { d, input, val, wrap };
       });
 
       root.appendChild(sectionTitle('secDetails'));
-      const fontLabel = document.createElement('div');
-      fontLabel.className = 'wsk-sec';
-      fontLabel.style.marginTop = '4px';
-      bind(fontLabel, 'fontLabel');
+      const fontLabel = sectionTitle('fontLabel');
       root.appendChild(fontLabel);
       const fontRow = document.createElement('div');
-      fontRow.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;';
+      fontRow.className = 'wsk-presets';
       const fontPresetBtns = [
         { v: 'standard', labelKey: 'fontStandard' },
         { v: 'misans', labelKey: 'fontMiSans' },
@@ -1282,20 +1365,111 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
       const note = document.createElement('span');
       note.className = 'wsk-note';
       foot.append(resetBtn, note);
-      root.appendChild(foot);
+
+      const pages = {
+        wall: document.createElement('div'),
+        surface: document.createElement('div'),
+        text: document.createElement('div'),
+      };
+      const tabDefs = [
+        { id: 'wall', key: 'tabWall' },
+        { id: 'surface', key: 'tabSurface' },
+        { id: 'text', key: 'tabText' },
+      ];
+      const tabBar = document.createElement('div');
+      tabBar.className = 'wsk-seg wsk-tabs';
+      tabBar.setAttribute('role', 'tablist');
+      const tabBtns = tabDefs.map((d) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('role', 'tab');
+        bind(b, d.key);
+        b.addEventListener('click', () => selectTab(d.id));
+        tabBar.appendChild(b);
+        return { el: b, id: d.id };
+      });
+      for (const d of tabDefs) {
+        pages[d.id].className = 'wsk-tabpage';
+        pages[d.id].setAttribute('role', 'tabpanel');
+      }
+      const sliderRow = (k) => sliderRefs.find((r) => r.d.key === k)?.wrap;
+      const toggleRow = (k) => toggleRefs.find((r) => r.key === k)?.row;
+      const makeBox = (className, nodes) => {
+        const box = document.createElement('div');
+        box.className = className;
+        for (const n of nodes) if (n) box.appendChild(n);
+        return box;
+      };
+      const section = (...nodes) => makeBox('wsk-section', nodes);
+      const group = (...nodes) => makeBox('wsk-group', nodes);
+      const put = (page, nodes) => { for (const n of nodes) if (n) page.appendChild(n); };
+      const wallSource = makeBox('wsk-stack', [preview, srcBtns, urlRow, status]);
+      put(pages.wall, [
+        wallSource,
+        section(sectionTitle('secStyle'), presetsEl),
+        section(secTitles.secFit, fitRow),
+        section(secTitles.secWallFeel, group(
+          colorRows.veilColor,
+          ...['veilOpacity', 'blur', 'saturate', 'contrast'].map(sliderRow),
+        )),
+        fileInput,
+      ]);
+      put(pages.surface, [
+        section(
+          secTitles.secComposer, composerPresetsRow,
+          group(
+            colorRows.composerColor,
+            sliderRow('composerOpacity'), sliderRow('composerBlur'), sliderRow('composerEdge'),
+            toggleRow('hairline'), sliderRow('composerRadius'), sliderRow('composerShadow'),
+          ),
+        ),
+        section(sectionTitle('secSidebar'), group(
+          colorRows.sidebarColor, sliderRow('sidebarOpacity'),
+        )),
+      ]);
+      put(pages.text, [
+        section(fontLabel, fontRow),
+        section(secTitles.secDetails, group(
+          toggleRow('protect'), sliderRow('opacity'), sliderRow('cardTint'),
+        )),
+      ]);
+      for (const ch of [...root.children]) {
+        if (ch !== foot && ch.className !== 'wsk-head') ch.remove();
+      }
+      root.append(tabBar, pages.wall, pages.surface, pages.text, foot);
+
+      function selectTab(id) {
+        activePanelTab = id;
+        for (const p of Object.keys(pages)) pages[p].style.display = p === id ? '' : 'none';
+        for (const t of tabBtns) {
+          const on = t.id === id ? 'true' : 'false';
+          t.el.dataset.active = on;
+          t.el.setAttribute('aria-selected', on);
+        }
+        if (container && container.scrollTop) container.scrollTop = 0;
+      }
+      let lastPreviewKey = '';
+      selectTab(activePanelTab);
 
       function renderDynamic() {
         for (const b of bindings) {
-          if (b.attr === 'ariaLabel') b.el.setAttribute('aria-label', t(b.key));
-          else b.el[b.attr] = t(b.key);
+          const nv = t(b.key);
+          if (b.attr === 'ariaLabel') {
+            if (b.el.getAttribute('aria-label') !== nv) b.el.setAttribute('aria-label', nv);
+          } else if (b.el[b.attr] !== nv) b.el[b.attr] = nv;
         }
         const s = store.get();
         const url = store.effectiveUrl();
-        preview.style.backgroundImage = cssUrl(url);
-        preview.style.backgroundSize = s.fit === 'stretch' ? '100% 100%' : s.fit;
-        preview.style.backgroundPosition = s.posX + '% ' + s.posY + '%';
-        preview.style.backgroundRepeat = 'no-repeat';
-        note.textContent = store.saved() ? t('stSaved') : t('stUnsaved');
+        const pk = url + '|' + s.fit + '|' + s.posX + '|' + s.posY;
+        if (pk !== lastPreviewKey) {
+          lastPreviewKey = pk;
+          preview.style.backgroundImage = cssUrl(url);
+          preview.style.backgroundSize = s.fit === 'stretch' ? '100% 100%' : s.fit;
+          preview.style.backgroundPosition = s.posX + '% ' + s.posY + '%';
+          preview.style.backgroundRepeat = 'no-repeat';
+        }
+        const noteTxt = store.saved() ? t('stSaved') : t('stUnsaved');
+        if (note.textContent !== noteTxt) note.textContent = noteTxt;
         const setActive = (el, on) => { const v = on ? 'true' : 'false'; if (el.dataset.active !== v) el.dataset.active = v; };
         for (const { el, def } of presetBtns) {
           setActive(el, Object.keys(def.v).every((k) => s[k] === def.v[k]));
@@ -1304,8 +1478,12 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
           setActive(el, Object.keys(def.v).every((k) => s[k] === def.v[k]));
         }
         for (const { el, v } of fontPresetBtns) setActive(el, s.fontPreset === v);
-        if (document.activeElement !== colorInput && colorInput.value !== s.composerColor) colorInput.value = s.composerColor;
-        if (document.activeElement !== veilColorInput && veilColorInput.value !== s.veilColor) veilColorInput.value = s.veilColor;
+        for (const prop of ['veilColor', 'composerColor', 'sidebarColor']) {
+          const f = colorFields[prop];
+          if (document.activeElement !== f.input && f.input.value !== s[prop]) f.input.value = s[prop];
+          const hx = s[prop].toUpperCase();
+          if (f.hex.textContent !== hx) f.hex.textContent = hx;
+        }
         setActive(btnBuiltin, s.source === 'builtin');
         setActive(btnUpload, s.source === 'upload');
         setActive(btnUrl, s.source === 'url' || urlRowOpen);
@@ -1319,14 +1497,17 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
           if (document.activeElement !== r.input) {
             const nv = String(s[r.d.key]);
             if (r.input.value !== nv) r.input.value = nv;
+            r.input.style.setProperty('--wsk-fill', `${((s[r.d.key] - r.d.min) / (r.d.max - r.d.min || 1)) * 100}%`);
           }
           const nt = r.d.fmt(s[r.d.key]);
           if (r.val.textContent !== nt) r.val.textContent = nt;
         }
         for (const r of toggleRefs) {
           const on = Boolean(s[r.key]);
-          r.sw.dataset.on = on ? 'true' : 'false';
-          r.row.setAttribute('aria-checked', on ? 'true' : 'false');
+          if (r.sw.dataset.on !== (on ? 'true' : 'false')) {
+            r.sw.dataset.on = on ? 'true' : 'false';
+            r.row.setAttribute('aria-checked', on ? 'true' : 'false');
+          }
         }
       }
 
@@ -1404,7 +1585,7 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
         const r = trigger.getBoundingClientRect();
         const w = panel.offsetWidth;
         const top = Math.round(Math.max(8, Math.min(r.bottom + 8, window.innerHeight - 160)));
-        const left = Math.round(Math.max(12, Math.min(menu ? r.left : r.right - w, window.innerWidth - w - 12)));
+        const left = Math.round(Math.max(12, Math.min(trigger.dataset.docked !== 'false' ? r.left : r.right - w, window.innerWidth - w - 12)));
         const maxH = Math.round(Math.max(0, window.innerHeight - top - 12));
         const key = top + ':' + left + ':' + maxH;
         if (!force && key === lastPosKey) return;
@@ -1431,11 +1612,19 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
       const seats = new Set();
       let disposed = false, menu = null, menuStyle = null, menuHost = null;
       const baseTriggerClass = trigger.className;
+      const MENU_PROPS = ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'color', 'height', 'padding', 'borderRadius'];
       function clearMenuInline() {
         if (trigger.dataset.docked !== 'menu') return;
         trigger.className = baseTriggerClass;
         trigger.style.cssText = '';
         trigger.removeAttribute('style');
+      }
+      function syncMenuType() {
+        if (!menu || trigger.dataset.docked !== 'menu') return;
+        const edit = menu.querySelectorAll(':scope > button[role="menuitem"]')[1];
+        if (!edit) return;
+        const ecs = getComputedStyle(edit);
+        for (const p of MENU_PROPS) trigger.style.setProperty(p, ecs[p], 'important');
       }
       function menuKeys(e) {
         if (e.target === trigger && e.key === 'ArrowDown') {
@@ -1449,7 +1638,6 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
         const i = items.indexOf(e.target);
         if (i < 0) return;
         const next = items[(i + (e.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length];
-        // The built-in menu's own arrow handler only knows about its two items.
         if (e.target !== trigger && next !== trigger) return;
         e.preventDefault();
         e.stopPropagation();
@@ -1492,19 +1680,10 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
             glyph.remove();
             trigger.className = edit.className || baseTriggerClass;
             edit.after(trigger);
-            const ecs = getComputedStyle(edit);
-            trigger.style.fontFamily = ecs.fontFamily;
-            trigger.style.fontSize = ecs.fontSize;
-            trigger.style.fontWeight = ecs.fontWeight;
-            trigger.style.lineHeight = ecs.lineHeight;
-            trigger.style.color = ecs.color;
-            trigger.style.height = ecs.height;
-            trigger.style.padding = ecs.padding;
-            trigger.style.borderRadius = ecs.borderRadius;
             if (!menuStyle || menuHost !== host) {
               if (menuStyle) menuStyle.remove();
               menuStyle = document.createElement('style');
-              menuStyle.textContent = `[role="menubar"]{font-family:var(--dsw-font-family)!important;}#dsh-whale-skin-trigger{font-family:var(--dsw-font-family)!important;-webkit-app-region:no-drag!important;box-shadow:none!important;background-image:none!important;border:0!important;}#dsh-whale-skin-trigger:hover{background:rgba(127,147,180,0.16)!important;}`;
+              menuStyle.textContent = '[role="menubar"]{font-family:var(--dsw-font-family)!important;}#dsh-whale-skin-trigger{font-family:var(--dsw-font-family)!important;-webkit-app-region:no-drag!important;app-region:no-drag!important;box-shadow:none!important;background-color:transparent!important;background-image:none!important;border:0!important;position:static!important;top:auto!important;right:auto!important;width:auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:0!important;margin:0!important;flex:none!important;}#dsh-whale-skin-trigger:hover,#dsh-whale-skin-trigger[data-active="true"]{background-color:rgba(127,147,180,0.16)!important;}';
               (host.shadowRoot || document.head).appendChild(menuStyle);
               menuHost = host;
             }
@@ -1513,9 +1692,12 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
             trigger.dataset.docked = String(!!seat);
             trigger.removeAttribute('role');
             trigger.tabIndex = 0;
+            trigger.removeAttribute('style');
             if (!glyph.isConnected) trigger.prepend(glyph);
             target.appendChild(trigger);
           }
+        } else if (menu && trigger.dataset.docked === 'menu') {
+          syncMenuType();
         }
         position();
       }
@@ -1536,6 +1718,7 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
       captionChanges.observe(document.documentElement, {
         attributes: true, attributeFilter: ['data-fullscreen', 'data-windows-titlebar', 'lang'],
       });
+      window.addEventListener('resize', dock);
       dock();
       const React = require('react');
       function HeaderSeat() {
@@ -1582,8 +1765,8 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
       window.addEventListener('resize', dock);
       return () => {
         disposed = true;
-        captionChanges.disconnect();
         leaveMenu();
+        captionChanges.disconnect();
         observer.disconnect();
         if (typeof release === 'function') release();
         unsubLabels();
@@ -1620,14 +1803,108 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
           const styleEl = document.createElement('style');
           styleEl.setAttribute('data-dsh-whale-skin', '');
           let paint = 0;
+          let lastStaticKey = '';
+          const VAR_NAMES = [
+            '--wsk-paper', '--wsk-composer-color', '--wsk-sidebar-color',
+            '--wsk-veil-alpha', '--wsk-dark-veil-alpha', '--wsk-dark-bright', '--wsk-wall-blur', '--wsk-wall-inset',
+            '--wsk-wall-saturate', '--wsk-wall-contrast', '--wsk-composer-alpha', '--wsk-composer-blur-fx',
+            '--wsk-composer-rim', '--wsk-composer-rim-warm', '--wsk-composer-rim-inner', '--wsk-composer-shadow-alpha',
+            '--wsk-composer-radius', '--wsk-sidebar-alpha', '--wsk-elevated-alpha', '--wsk-bubble-alpha',
+            '--wsk-bubble-alpha-dark', '--wsk-elevated-dark', '--wsk-popover-alpha', '--wsk-popover-solid-alpha', '--wsk-code-alpha',
+          ];
+          const LIVE_VARS = {
+            veilOpacity: ['--wsk-veil-alpha', '--wsk-dark-veil-alpha', '--wsk-dark-bright'],
+            blur: ['--wsk-wall-blur', '--wsk-wall-inset'],
+            saturate: ['--wsk-wall-saturate'],
+            contrast: ['--wsk-wall-contrast'],
+            composerOpacity: ['--wsk-composer-alpha'],
+            composerBlur: ['--wsk-composer-blur-fx'],
+            composerEdge: ['--wsk-composer-rim', '--wsk-composer-rim-warm', '--wsk-composer-rim-inner'],
+            composerShadow: ['--wsk-composer-shadow-alpha'],
+            composerRadius: ['--wsk-composer-radius'],
+            sidebarOpacity: ['--wsk-sidebar-alpha'],
+            veilColor: ['--wsk-paper'],
+            composerColor: ['--wsk-composer-color'],
+            sidebarColor: ['--wsk-sidebar-color'],
+            opacity: ['--wsk-elevated-alpha', '--wsk-bubble-alpha', '--wsk-bubble-alpha-dark', '--wsk-elevated-dark', '--wsk-popover-alpha', '--wsk-popover-solid-alpha', '--wsk-code-alpha'],
+            cardTint: ['--wsk-elevated-alpha', '--wsk-bubble-alpha', '--wsk-bubble-alpha-dark', '--wsk-elevated-dark', '--wsk-popover-alpha', '--wsk-popover-solid-alpha', '--wsk-code-alpha'],
+          };
+          const pctVar = (v) => `${Math.round(v * 10000) / 100}%`;
+          const elevatedAlpha = (s) => Math.min(0.96, s.opacity + s.cardTint);
+          const popoverAlpha = (s) => (s.protect ? Math.max(s.opacity, 0.92) : Math.max(s.opacity, 0.85));
+          const VAR_FN = {
+            '--wsk-paper': (s) => s.veilColor,
+            '--wsk-composer-color': (s) => s.composerColor,
+            '--wsk-sidebar-color': (s) => s.sidebarColor,
+            '--wsk-veil-alpha': (s) => pctVar(Math.min(0.85, Math.max(0, s.veilOpacity))),
+            '--wsk-dark-veil-alpha': (s) => pctVar(Math.min(0.85, Math.max(0.38, s.veilOpacity))),
+            '--wsk-dark-bright': (s) => (Math.min(0.86, Math.max(0.56, 0.7 + (s.veilOpacity - 0.42) * 0.12))).toFixed(3),
+            '--wsk-wall-blur': (s) => s.blur + 'px',
+            '--wsk-wall-inset': (s) => (s.blur > 0 ? '-32px' : '0px'),
+            '--wsk-wall-saturate': (s) => (s.saturate / 100).toFixed(4).replace(/\.?0+$/, ''),
+            '--wsk-wall-contrast': (s) => (s.contrast / 100).toFixed(4).replace(/\.?0+$/, ''),
+            '--wsk-composer-alpha': (s) => pctVar(s.composerOpacity),
+            '--wsk-composer-blur-fx': (s) => (s.composerBlur > 0 ? `blur(${s.composerBlur}px) saturate(125%)` : 'none'),
+            '--wsk-composer-rim': (s) => `rgba(168,206,255,${s.composerEdge})`,
+            '--wsk-composer-rim-warm': (s) => `rgba(40,64,100,${s.composerEdge})`,
+            '--wsk-composer-rim-inner': (s) => `rgba(168,206,255,${(s.composerEdge * 0.7).toFixed(3)})`,
+            '--wsk-composer-shadow-alpha': (s) => s.composerShadow.toFixed(3),
+            '--wsk-composer-radius': (s) => s.composerRadius + 'px',
+            '--wsk-sidebar-alpha': (s) => pctVar(s.sidebarOpacity),
+            '--wsk-elevated-alpha': (s) => pctVar(elevatedAlpha(s)),
+            '--wsk-bubble-alpha': (s) => pctVar(Math.max(elevatedAlpha(s), 0.78)),
+            '--wsk-bubble-alpha-dark': (s) => pctVar(Math.max(elevatedAlpha(s), 0.58)),
+            '--wsk-elevated-dark': (s) => pctVar(Math.max(elevatedAlpha(s), 0.52)),
+            '--wsk-popover-alpha': (s) => pctVar(popoverAlpha(s)),
+            '--wsk-popover-solid-alpha': (s) => Math.max(0.97, popoverAlpha(s)).toFixed(3),
+            '--wsk-code-alpha': (s) => pctVar(s.protect ? Math.max(s.opacity, 0.76) : s.opacity),
+          };
+          const lastVars = Object.create(null);
+          const writeVar = (k, v) => {
+            const next = String(v);
+            if (lastVars[k] === next) return;
+            lastVars[k] = next;
+            html.style.setProperty(k, next);
+          };
+          const applyVars = (s, keys) => {
+            const list = keys || VAR_NAMES;
+            for (const k of list) {
+              const fn = VAR_FN[k];
+              if (fn) writeVar(k, fn(s));
+            }
+          };
+          const paintNow = () => {
+            paint = 0;
+            const s = store.get();
+            applyVars(s);
+            const sig = JSON.stringify([store.effectiveUrl(), s.fit, s.posX, s.posY, s.fontPreset, s.hairline, s.protect]);
+            if (sig !== lastStaticKey) {
+              lastStaticKey = sig;
+              styleEl.textContent = buildCss(s, store.effectiveUrl());
+            }
+          };
+          const liveVars = new Set();
+          let livePaint = 0;
+          const flushLive = () => {
+            livePaint = 0;
+            if (!liveVars.size) return;
+            const list = [...liveVars];
+            liveVars.clear();
+            applyVars(store.get(), list);
+          };
           const store = createStore(() => {
             if (paint) return;
-            paint = requestAnimationFrame(() => {
-              paint = 0;
-              styleEl.textContent = buildCss(store.get(), store.effectiveUrl());
-            });
+            paint = requestAnimationFrame(paintNow);
           });
-          styleEl.textContent = buildCss(store.get(), store.effectiveUrl());
+          store.onLive = (s, patch) => {
+            for (const key of Object.keys(patch)) {
+              const vars = LIVE_VARS[key];
+              if (vars) for (const v of vars) liveVars.add(v);
+              else for (const k of VAR_NAMES) liveVars.add(k);
+            }
+            if (!livePaint && liveVars.size) livePaint = requestAnimationFrame(flushLive);
+          };
+          paintNow();
           document.head.appendChild(styleEl);
 
           const cleanupFloating = mountFloating(body, store, ctx);
@@ -1637,11 +1914,13 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
 
           return () => {
             if (paint) cancelAnimationFrame(paint);
+            if (livePaint) cancelAnimationFrame(livePaint);
             store.dispose();
+            darkObserver.disconnect();
             if (typeof releaseGreeting === 'function') releaseGreeting();
             cleanupFloating();
-            darkObserver.disconnect();
             styleEl.remove();
+            for (const k of VAR_NAMES) html.style.removeProperty(k);
             html.removeAttribute('data-dsh-whale-skin');
             html.removeAttribute('data-dsh-whale-dark');
             if (!hadWeWall) body.removeAttribute('data-we-wallpaper');
