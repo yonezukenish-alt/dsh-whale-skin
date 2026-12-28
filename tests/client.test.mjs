@@ -238,8 +238,8 @@ test('client plugin: defaults, presets, CSS anti-fog tuning, i18n, storage sync,
   const cur = JSON.parse(localStorage.getItem('dsh-whale-skin:settings:v9'));
   assert.equal(cur.blur, 0, 'default blur off');
   assert.equal(cur.contrast, 108, 'default contrast');
-  assert.equal(cur.saturate, 115);
-  assert.equal(cur.veilOpacity, 0.28);
+  assert.equal(cur.saturate, 118);
+  assert.equal(cur.veilOpacity, 0.45);
   assert.ok(styleEl.textContent.includes('contrast(1.08)'), 'contrast filter in CSS');
   assert.ok(!styleEl.textContent.includes('blur(0px)'), 'no zero blur emitted');
 

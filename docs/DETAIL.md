@@ -22,6 +22,7 @@ Open **皮肤** next to **Edit** on desktop (styled to match the native menu ite
 The **聊天输入框 · Composer** section works independently of wallpaper settings:
 
 1. Pick one of three quick styles: **清透原色** (clear, blur-free), **柔和薄雾** (soft frosted mist) or **极薄透底** (nearly bare, text guard kept on).
+2. Use the **Sidebar tint** slider to add a uniform navy backing behind sidebar text (no gradient, no blur).
 2. Fine-tune tint color, background opacity, blur (`0` turns frosted glass off completely), border brightness, corner radius and shadow strength.
 
 In dark mode composer text is bright off-white with a subtle dark halo; in light mode it uses dark ink, so typed text stays readable at any transparency.

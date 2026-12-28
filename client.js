@@ -18,13 +18,13 @@ window.__ModuleLoader__.load({
     const CODE_FONT = '"JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, "Noto Sans SC", monospace';
     const IMMERSIVE = {
       labelKey: 'presetImmerse',
-      v: { opacity: 0.58, blur: 0, saturate: 115, contrast: 108, cardTint: 0.14, veilOpacity: 0.28, veilColor: '#101d31' },
+      v: { opacity: 0.58, blur: 0, saturate: 118, contrast: 108, cardTint: 0.14, veilOpacity: 0.45, veilColor: '#101d31' },
     };
     const BLUE_MOOD = {
       labelKey: 'presetBlue',
       v: {
         opacity: 0.58, blur: 3, saturate: 126, contrast: 112, cardTint: 0.14, veilOpacity: 0.36, veilColor: '#0c1e42',
-        composerOpacity: 0.48, composerBlur: 0, composerShadow: 0.42, composerColor: '#0d1d38',
+        composerOpacity: 0.62, composerBlur: 0, composerShadow: 0.42, composerColor: '#0d1d38',
       },
     };
 
@@ -37,12 +37,13 @@ window.__ModuleLoader__.load({
       posY: 50,
       source: 'builtin',
       url: '',
-      composerOpacity: 0.48,
+      composerOpacity: 0.62,
       composerBlur: 0,
+      sidebarOpacity: 0.42,
       composerEdge: 0.24,
       composerRadius: 14,
       composerShadow: 0.36,
-      composerColor: '#101d31',
+      composerColor: '#0e1b30',
       fontPreset: 'standard',
     };
 
@@ -77,7 +78,7 @@ window.__ModuleLoader__.load({
         cpClear: '清透原色', cpMist: '柔和薄雾', cpBare: '极薄透底',
         composerColorLabel: '输入框底色色调', veilColorLabel: '遮罩色调（深色）', offText: '关闭',
         slComposerOpacity: '输入框底色浓度', slComposerBlur: '输入框模糊（0 = 无磨砂）', slComposerEdge: '输入框描边亮度',
-        slComposerRadius: '输入框圆角', slComposerShadow: '输入框投影强度', slVeilOpacity: '壁纸遮罩浓度（越低越通透）',
+        slComposerRadius: '输入框圆角', slComposerShadow: '输入框投影强度', slVeilOpacity: '壁纸遮罩浓度（越低越通透）', slSidebarTint: '侧边栏衬底',
         slBlur: '壁纸模糊', slSaturate: '壁纸饱和度', slContrast: '壁纸对比度', slOpacity: '卡片不透明度', slCardTint: '卡片底色浓度',
         hairlineLabel: '玻璃边缘高光细描边', protectLabel: '文字与输入框对比度保护',
         fontLabel: '界面字体', fontStandard: '现代标准', fontMiSans: 'MiSans', fontYaHei: '微软雅黑',
@@ -102,7 +103,7 @@ window.__ModuleLoader__.load({
         cpClear: 'Clear', cpMist: 'Mist', cpBare: 'Minimal',
         composerColorLabel: 'Composer tint color', veilColorLabel: 'Veil tint (dark mode)', offText: 'Off',
         slComposerOpacity: 'Composer fill opacity', slComposerBlur: 'Composer blur (0 = none)', slComposerEdge: 'Composer rim brightness',
-        slComposerRadius: 'Composer corner radius', slComposerShadow: 'Composer shadow', slVeilOpacity: 'Wallpaper veil (lower = clearer)',
+        slComposerRadius: 'Composer corner radius', slComposerShadow: 'Composer shadow', slVeilOpacity: 'Wallpaper veil (lower = clearer)', slSidebarTint: 'Sidebar tint',
         slBlur: 'Wallpaper blur', slSaturate: 'Wallpaper saturation', slContrast: 'Wallpaper contrast', slOpacity: 'Card opacity', slCardTint: 'Card tint density',
         hairlineLabel: 'Glass rim highlight', protectLabel: 'Text and composer contrast guard',
         fontLabel: 'Interface font', fontStandard: 'Modern', fontMiSans: 'MiSans', fontYaHei: 'YaHei',
@@ -148,6 +149,8 @@ window.__ModuleLoader__.load({
       s.cardTint = clamp(s.cardTint, 0, 0.4, DEFAULTS.cardTint);
       s.composerOpacity = clamp(s.composerOpacity, 0, 0.95, DEFAULTS.composerOpacity);
       s.composerBlur = clamp(s.composerBlur, 0, 40, DEFAULTS.composerBlur);
+      s.sidebarOpacity = clamp(s.sidebarOpacity, 0, 0.8, DEFAULTS.sidebarOpacity);
+      s.__tuned = Number(s.__tuned) >= 2 ? Number(s.__tuned) : 2;
       s.composerEdge = clamp(s.composerEdge, 0, 0.8, DEFAULTS.composerEdge);
       s.composerRadius = clamp(s.composerRadius, 0, 28, DEFAULTS.composerRadius);
       s.composerShadow = clamp(s.composerShadow, 0, 0.85, DEFAULTS.composerShadow);
@@ -171,7 +174,11 @@ window.__ModuleLoader__.load({
     function loadSettings() {
       try {
         const cur = localStorage.getItem(SETTINGS_KEY);
-        if (cur) return sanitize(JSON.parse(cur));
+        if (cur) {
+          const raw = JSON.parse(cur);
+          if (raw && raw.__tuned !== 2) Object.assign(raw, { veilOpacity: 0.45, composerOpacity: 0.62, composerColor: '#0e1b30', sidebarOpacity: 0.42, __tuned: 2 });
+          return sanitize(raw);
+        }
         // Keep the existing wallpaper and crop, with fresh appearance defaults.
         for (const key of PREVIOUS_KEYS) {
           const previous = localStorage.getItem(key);
@@ -308,8 +315,8 @@ ${scope('.wsk-note')} { font-size: 11.5px; color: ${p.sub} !important; opacity: 
       const clampAlpha = (v) => Math.min(0.85, Math.max(0, v));
       const wash = opacity => `color-mix(in srgb, var(--wsk-paper) ${pct(opacity)}, transparent)`;
       const veilGradient = wash(clampAlpha(s.veilOpacity));
-      const darkVeilGradient = wash(clampAlpha(Math.max(s.veilOpacity, 0.3)));
-      const darkBright = (Math.min(0.84, Math.max(0.52, 0.72 + (s.veilOpacity - 0.36) * 0.32))).toFixed(3);
+      const darkVeilGradient = wash(clampAlpha(Math.max(s.veilOpacity, 0.38)));
+      const darkBright = (Math.min(0.86, Math.max(0.56, 0.7 + (s.veilOpacity - 0.42) * 0.12))).toFixed(3);
       const filters = [];
       if (s.blur > 0) filters.push(`blur(${s.blur}px)`);
       if (s.saturate !== 100) filters.push(`saturate(${s.saturate / 100})`);
@@ -513,15 +520,30 @@ ${COLS} {
   background-image: none !important;
 }
 
-${PBD} :is([data-pane="sidebar"], [data-slot="sidebar"], [data-dsh-claude-part~="sidebar-root"], span[style*="--dsw-specific-sidebar-fill"], [data-side="sidebar"], .dshDesktopSidebarSurface, [data-dsh-claude-holds~="sidebar-column"], [data-slot="sidebar-column"], [class*="_sidebarCol"], [data-rightbar-col], [data-slot="rightbar-column"], [data-dsh-claude-holds~="rightbar-column"]) {
+${PBD} :is([data-pane="sidebar"], [data-slot="sidebar"], [data-dsh-claude-part~="sidebar-root"], span[style*="--dsw-specific-sidebar-fill"], [data-side="sidebar"], .dshDesktopSidebarSurface, [data-dsh-claude-holds~="sidebar-column"], [data-slot="sidebar-column"], [class*="_sidebarCol"]) {
+  background-color: color-mix(in srgb, #fffaf1 ${pct(s.sidebarOpacity)}, transparent) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+${dpbd(' :is([data-pane="sidebar"], [data-slot="sidebar"], [data-dsh-claude-part~="sidebar-root"], span[style*="--dsw-specific-sidebar-fill"], [data-side="sidebar"], .dshDesktopSidebarSurface, [data-dsh-claude-holds~="sidebar-column"], [data-slot="sidebar-column"], [class*="_sidebarCol"])')} {
+  background-color: color-mix(in srgb, ${s.veilColor} ${pct(s.sidebarOpacity)}, transparent) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+${PBD} :is([data-rightbar-col], [data-slot="rightbar-column"], [data-dsh-claude-holds~="rightbar-column"]) {
   background-color: transparent !important;
   background-image: none !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-${dpbd(' :is([data-pane="sidebar"], [data-side="sidebar"], [data-dsh-claude-holds~="sidebar-column"], [data-slot="sidebar-column"], [class*="_sidebarCol"])')} {
-  text-shadow: ${s.protect ? '0 1px 3px rgba(4, 11, 24, 0.85), 0 0 8px rgba(4, 11, 24, 0.45)' : 'none'};
+${PBD} :is([data-pane="sidebar"], [data-slot="sidebar"], [data-dsh-claude-part~="sidebar-root"], [data-side="sidebar"], [data-slot="sidebar-column"], [class*="_sidebarCol"], [data-dsh-claude-holds~="sidebar-column"]),
+${PBD} :is([data-pane="sidebar"], [data-slot="sidebar"], [data-dsh-claude-part~="sidebar-root"], [data-side="sidebar"], [data-slot="sidebar-column"], [class*="_sidebarCol"], [data-dsh-claude-holds~="sidebar-column"]) * {
+  text-shadow: none !important;
 }
 
 ${PBD} [data-variant="think"][data-expanded] [data-disclosure-header],
@@ -625,17 +647,21 @@ ${PBD} header[data-window-drag]:is([class$="_headerBlank"], [class*="_headerBlan
   border-bottom: 0 !important;
   box-shadow: none !important;
 }
-${PBD} :is([data-pane="sidebar"], [data-slot="sidebar-column"], [class*="_sidebarCol"], [data-rightbar-col],
-  [data-slot="top-strip"], [data-dsh-header-band], [data-conversation-scroll], [data-dsh-claude-transcript]) {
-  text-shadow: ${s.protect ? '0 1px 2px var(--wsk-edge)' : 'none'};
+${PBD} :is([data-slot="top-strip"], [data-dsh-header-band], [data-conversation-scroll], [data-dsh-claude-transcript]) {
+  text-shadow: ${s.protect ? '0 1px 2px rgba(4, 11, 24, 0.65)' : 'none'};
 }
-${PBD} :is([data-pane="sidebar"], [data-slot="sidebar-column"], [class*="_sidebarCol"], [data-dsh-header-band],
-  [data-slot="top-strip"], [data-rightbar-col]) :is(button, label, time, small, [role="tab"], [role="treeitem"]) {
+${PBD} :is([data-conversation-scroll], [data-dsh-claude-transcript]) :is(p, li, blockquote, h1, h2, h3, h4, td, th):not(pre *, code *, .katex *) {
+  text-shadow: ${s.protect ? '0 1px 3px rgba(4, 11, 24, 0.85), 0 0 8px rgba(6, 16, 32, 0.45)' : 'none'} !important;
+}
+${PBD} :is([data-pane="sidebar"], [data-slot="sidebar-column"], [class*="_sidebarCol"], [data-slot="sidebar"], [data-dsh-claude-part~="sidebar-root"]) :is(button, a, label, span, div, p, time, small, [role="tab"], [role="treeitem"]):not([class*="icon"]):not(h1, h2, h3, h4) {
+  font-weight: 500;
+}
+${PBD} :is([data-dsh-header-band], [data-slot="top-strip"], [data-rightbar-col]) :is(button, label, time, small, [role="tab"]) {
   font-weight: 500;
 }
 ${PBD} :is([data-conversation-scroll], [data-dsh-claude-transcript], [data-markdown], article) :is(p, li, blockquote):not(pre *, code *, .katex *) {
   line-height: 1.78;
-  font-weight: 400;
+  font-weight: 450;
 }
 ${PBD} :is(textarea, input)::placeholder {
   color: var(--dsw-alias-label-tertiary) !important;
@@ -1156,6 +1182,7 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
         { key: 'composerRadius', labelKey: 'slComposerRadius', min: 0, max: 28, step: 1, fmt: (v) => Math.round(v) + ' px' },
         { key: 'composerShadow', labelKey: 'slComposerShadow', min: 0, max: 0.85, step: 0.01, fmt: (v) => Math.round(v * 100) + '%' },
         { key: 'veilOpacity', labelKey: 'slVeilOpacity', min: 0, max: 0.85, step: 0.01, fmt: (v) => Math.round(v * 100) + '%' },
+        { key: 'sidebarOpacity', labelKey: 'slSidebarTint', min: 0, max: 0.8, step: 0.01, fmt: (v) => Math.round(v * 100) + '%' },
         { key: 'blur', labelKey: 'slBlur', min: 0, max: 40, step: 1, fmt: (v) => Number(v) === 0 ? t('offText') : Math.round(v) + ' px' },
         { key: 'saturate', labelKey: 'slSaturate', min: 80, max: 180, step: 1, fmt: (v) => Math.round(v) + '%' },
         { key: 'contrast', labelKey: 'slContrast', min: 80, max: 140, step: 1, fmt: (v) => Math.round(v) + '%' },
@@ -1606,6 +1633,7 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
           const cleanupFloating = mountFloating(body, store, ctx);
           const releaseGreeting = mountGreeting(ctx);
           store.restoreWallpaper();
+
 
           return () => {
             if (paint) cancelAnimationFrame(paint);

@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-skin",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Custom wallpaper and chat composer skin for DeepSeek Harness with six presets, separate wallpaper and composer opacity/blur controls, and clean typography.",
   "private": true,
   "type": "module",
