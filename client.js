@@ -652,7 +652,7 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
         t.textContent = '背景皮肤';
         const sub = document.createElement('div');
         sub.className = 'wsk-subtitle';
-        sub.textContent = '大肥鱼插画 · 水彩与纸纹';
+        sub.textContent = '自定义壁纸 · 毛玻璃主题';
         left.append(t, sub);
         const closeBtn = document.createElement('button');
         closeBtn.className = 'wsk-close';
@@ -927,7 +927,7 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`, [`${HDB} #dsh-whale-skin-pa
         btnBuiltin.dataset.active = s.source === 'builtin' ? 'true' : 'false';
         btnUpload.dataset.active = s.source === 'upload' ? 'true' : 'false';
         btnUrl.dataset.active = (s.source === 'url' || urlRowOpen) ? 'true' : 'false';
-        const tagMap = { builtin: '当前：大肥鱼默认插画', upload: '当前：本地上传图片', url: '当前：自定义链接壁纸' };
+        const tagMap = { builtin: '当前：水彩鲸鱼插画', upload: '当前：本地上传图片', url: '当前：自定义链接壁纸' };
         previewTag.textContent = store.warning() || (s.source !== 'builtin' && url === BUILTIN_WALLPAPER
           ? '正在载入壁纸…' : tagMap[s.source]);
         for (const { el, v } of fitBtns) el.dataset.active = s.fit === v ? 'true' : 'false';

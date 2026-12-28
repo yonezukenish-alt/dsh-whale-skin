@@ -1,7 +1,7 @@
 {
   "name": "dsh-whale-skin",
-  "version": "0.2.3",
-  "description": "Watercolor wallpapers for DeepSeek Harness with local image import, adaptive light and dark tinting and serif text.",
+  "version": "0.2.4",
+  "description": "Custom wallpaper and frosted glass theme for DeepSeek Harness. Use the watercolor whale skin, a local image or a URL as your chat background, adjust opacity and blur, or switch to reading mode.",
   "private": true,
   "type": "module",
   "icon": "./icon.svg",
@@ -23,6 +23,7 @@
     "icon.svg",
     "README.md",
     "locale/*.json",
+    "screenshots.json",
     "docs",
     "assets/background.webp",
     "assets/icon-180.png"
@@ -45,6 +46,14 @@
     "dsh-plugin",
     "deepseek-harness",
     "theme",
-    "wallpaper"
+    "wallpaper",
+    "chat-background",
+    "frosted-glass",
+    "skin",
+    "自定义壁纸",
+    "聊天背景",
+    "毛玻璃",
+    "主题",
+    "皮肤"
   ]
 }

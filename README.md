@@ -2,9 +2,11 @@
 
 <img src="icon.svg" width="64" alt="DeepSeek">
 
-# 大肥鱼背景皮肤 · Whale Wallpaper
+# 自定义壁纸与毛玻璃主题 · Custom Wallpaper & Frosted Glass
 
-**为 DeepSeek Harness 换上水彩鲸鱼，或用你喜欢的图片铺满整个窗口。**
+**用你喜欢的图片做 DeepSeek Harness 的聊天背景。**
+
+内置水彩鲸鱼皮肤，也支持本地图片和图片链接。调节透明度和模糊强度，或一键切换沉浸壁纸、通透毛玻璃和清晰阅读。
 
 [中文指南](docs/DETAIL.zh.md) · [English](docs/DETAIL.md) · [设置面板](docs/settings.webp)
 
@@ -42,6 +44,8 @@ github:yonezukenish-alt/dsh-whale-skin
 
 <details>
 <summary>更新记录</summary>
+
+0.2.4 更新插件名称、简介和市场预览图。原有壁纸与设置保持不变。
 
 0.2.3 新增分时中文问候和日月图标。使用自定义标题插件时，优先显示自定义标题。
 

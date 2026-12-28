@@ -1,6 +1,6 @@
-# Whale Wallpaper
+# Custom Wallpaper & Frosted Glass
 
-A watercolor whale stretches from the title bar to the conversation in DeepSeek Harness. Use the built-in illustration or choose your own photo. The theme follows DSH light and dark modes.
+Set a photo, an image URL or the built-in watercolor whale as your chat background. The wallpaper extends from the title bar to the conversation and follows DSH light and dark modes. Adjust the blur and opacity or switch to reading mode for more contrast.
 
 ![Immersive wallpaper in dark mode](preview.webp)
 
