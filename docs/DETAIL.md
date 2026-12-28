@@ -2,7 +2,7 @@
 
 A watercolor background for DeepSeek Harness. The header and conversation share a continuous background with extra shading near the sidebar. The composer has its own tint. Both follow the light or dark appearance.
 
-![Light theme example](light.webp)
+![Immersive wallpaper in the DSH desktop app in dark mode](preview.webp)
 
 Open **皮肤** next to **Edit** on desktop. When the menu is unavailable or too narrow, use the conversation header or the top right. Press Escape or click outside to close. The controls are in Chinese.
 
@@ -10,9 +10,11 @@ Open **皮肤** next to **Edit** on desktop. When the menu is unavailable or too
 - **清晰阅读** adds more coverage for long reads or busy photos.
 - **通透毛玻璃** softens the image. Adjust opacity, blur, saturation and card tint independently.
 
-![Dark theme and controls](dark.webp)
+![Desktop settings panel with the immersive preset, middle-right focal point and contrast protection selected](settings.webp)
 
-These examples use the plugin with a simulated conversation. Layout varies by host and other plugins.
+To match the screenshot, select **铺满** (cover) and the rightmost square in the middle row. Keep **文字与输入框对比度保护** on for extra contrast.
+
+Account and workspace details have been removed from both screenshots. The character in the bottom right comes from a separate plugin.
 
 ## Images and fonts
 

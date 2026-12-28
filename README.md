@@ -1,10 +1,26 @@
+<div align="center">
+
+<img src="icon.svg" width="64" alt="">
+
 # 大肥鱼背景皮肤 · Whale Wallpaper
 
-[English guide](docs/DETAIL.md) · [中文说明](docs/DETAIL.zh.md)
+把水彩鲸鱼留在窗边，给对话留一页空白。
 
-DeepSeek Harness 水彩壁纸主题，支持本地换图、明暗外观与分区对比度保护。
+[中文说明](docs/DETAIL.zh.md) · [English guide](docs/DETAIL.md) · [查看完整设置界面](docs/settings.webp)
 
-![浅色模式示意](docs/light.webp)
+</div>
+
+![DeepSeek Harness 深色模式下的沉浸壁纸，水彩插画延伸至顶栏](docs/preview.webp)
+
+*DSH 桌面版实机截图 · 深色模式 · 沉浸壁纸。已隐去账号和工作区信息，右下角角色来自其他插件。*
+
+## 调出图里的效果
+
+点击桌面菜单栏 **编辑** 右侧的 **皮肤**，选择 **沉浸壁纸**。如果窗口没有菜单栏，可从会话顶栏或右上角打开。
+
+![皮肤设置指南，标出预设、九宫格焦点和文字对比度开关](docs/guide.webp)
+
+想换一张自己的画？点 **本地上传**，再用九宫格选出希望保留的部分。读长文时，切到 **清晰阅读** 可以压暗深色模式下的背景。喜欢柔和一点的画面，可以试试 **通透毛玻璃**。
 
 ## 安装
 
@@ -14,11 +30,7 @@ DeepSeek Harness 水彩壁纸主题，支持本地换图、明暗外观与分区
 github:yonezukenish-alt/dsh-whale-skin
 ```
 
-桌面版在 **编辑** 右侧点击 **皮肤**，没有菜单栏时从会话顶栏或右上角打开。默认使用沉浸壁纸，另外提供清晰阅读和通透毛玻璃。无需单独安装其他主题。收录后也可在 dsh-market 的主题页搜索。
-
-![深色与设置面板示意](docs/dark.webp)
-
-两张图均使用插件在模拟会话中渲染。设置面板为中文。
+明暗外观跟随 DSH，无需单独安装其他主题。设置面板为中文。
 
 ## 字体和隐私
 
