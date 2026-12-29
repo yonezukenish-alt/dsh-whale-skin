@@ -1,7 +1,7 @@
 {
   "name": "dsh-whale-skin",
-  "version": "0.3.3",
-  "description": "Custom wallpaper and chat composer skin for DeepSeek Harness with six presets, separate wallpaper and composer opacity/blur controls, and clean typography.",
+  "version": "0.4.0",
+  "description": "Glasslight adds a watercolor whale wallpaper to DSH chat, places the composer beside the illustration on wide screens and follows the active theme. It supports local images, image URLs and six presets.",
   "private": true,
   "type": "module",
   "icon": "./icon.svg",

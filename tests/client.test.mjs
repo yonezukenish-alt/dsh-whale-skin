@@ -280,7 +280,7 @@ test('client plugin: defaults, presets, CSS anti-fog tuning, i18n, storage sync,
   assert.equal(html.style['--wsk-wall-saturate'], '1.26', 'blue mood saturate CSS variable');
   assert.equal(html.style['--wsk-wall-contrast'], '1.12', 'blue mood contrast CSS variable');
   assert.equal(html.style['--wsk-paper'], '#0c1e42', 'blue veil color applied via CSS variable');
-  assert.ok(styleEl.textContent.includes('background: color-mix(in srgb, var(--wsk-paper)'), 'uniform veil wash in CSS');
+  assert.ok(styleEl.textContent.includes('background: color-mix(in srgb, var(--wsk-light-veil)'), 'uniform veil wash in CSS');
   assert.ok(!styleEl.textContent.includes('linear-gradient(90deg'), 'no sidebar directional gradient');
 
   const contrastSlider = panel.querySelectorAll('input').find((i) => i.getAttribute('aria-label') === '壁纸对比度');
@@ -347,11 +347,9 @@ test('client plugin: defaults, presets, CSS anti-fog tuning, i18n, storage sync,
   assert.ok(!panelRule.includes('backdrop-filter'), 'panel scroll container has no backdrop-filter');
   assert.ok(styleEl.textContent.includes('contain: layout style') && styleEl.textContent.includes('scrollbar-gutter: stable'), 'panel layout containment present');
   assert.ok(styleEl.textContent.includes('transform: translate3d(0, 0, 0) !important'), 'wallpaper rendered on GPU layer');
-  const afterIdx = styleEl.textContent.indexOf('body[data-we-wallpaper][data-we-wallpaper][data-we-wallpaper]::after {\n  content:');
-  assert.ok(afterIdx > 0, 'body veil rule found');
-  assert.ok(styleEl.textContent.includes('body:not([data-ds-dark-theme])') || styleEl.textContent.includes('body[data-we-wallpaper][data-we-wallpaper][data-we-wallpaper]:not([data-ds-dark-theme]) [data-composer-card] textarea'), 'light composer text scoped to non-dark body');
-  assert.ok(styleEl.textContent.includes('[data-dsh-whale-dark][data-dsh-whale-dark]'), 'dark rules carry boosted specificity to beat claude-style wallpaper canvas');
-  assert.ok(afterIdx > 0, 'body veil rule found');
+  const afterIdx = styleEl.textContent.indexOf(':not(:has([data-global-panel]))::after {\n  content:');
+  assert.ok(afterIdx > 0, 'veil only exists in chat');
+  assert.ok(styleEl.textContent.includes('[data-dsh-whale-dark][data-dsh-whale-dark]'), 'dark rules keep priority over companion themes');
   assert.ok(styleEl.textContent.slice(afterIdx, afterIdx + 600).includes('backdrop-filter: none !important'), 'veil layer has no backdrop-filter');
   assert.ok(styleEl.textContent.includes('"Noto Sans SC"') && styleEl.textContent.includes('font-synthesis: none'), 'default font uses Noto Sans SC with synthetic bold disabled');
   assert.ok(!styleEl.textContent.includes('font-weight: 600;\n}'), 'sidebar labels no longer force heavy 600 weight');
@@ -499,9 +497,62 @@ test('replacing an upload twice signals peers and releases obsolete blob URLs', 
 
 test('dark mode inherits the live veil color and global panels keep a solid surface', t => {
   const env = mounted(t);
-  assert.ok(env.css().includes('--wsk-paper: inherit;'));
-  assert.ok(env.css().includes(':has([data-global-panel])'));
-  assert.ok(env.css().includes('--dsw-specific-selector: color-mix(in srgb, var(--wsk-composer-color)'));
+  const css = env.css();
+  assert.match(css, /--wsk-veil-tint: .*var\(--wsk-paper\)/);
+  assert.match(css, /:has\(\[data-global-panel\]\) #root/);
+  assert.match(css, /:not\(:has\(\[data-global-panel\]\)\) \[data-composer-card\]/);
+  assert.match(css, /--wsk-rail: var\(--dsw-specific-sidebar-fill/);
+  assert.match(css, /--wsk-base: var\(--dsw-alias-bg-base/);
+  assert.match(css, /--dsw-specific-selector: color-mix\(in srgb, var\(--wsk-input-fill\)/);
+  assert.doesNotMatch(css, /\[role="(?:dialog|menu|listbox)"\]|--dsw-alias-label-primary:/);
+});
+
+test('theme tints preserve previous custom colors, toggle independently and sync', async t => {
+  const env = makeDom({ [key]: JSON.stringify({ __tuned: 3, composerColor: '#445566', sidebarOpacity: 0 }) });
+  env.sandbox.__mod.apply(env.ctx);
+  t.after(() => env.cleanups.forEach(fn => fn()));
+  const style = env.document.documentElement.style;
+  const panel = env.document.body.querySelector('#dsh-whale-skin-panel');
+  const buttons = panel.querySelectorAll('.wsk-follow');
+  assert.deepEqual(buttons.map(b => b.getAttribute('aria-pressed')), ['true', 'false', 'true']);
+  assert.equal(style['--wsk-sidebar-alpha'], '0%');
+  buttons[1].click();
+  await flush();
+  assert.equal(style['--wsk-follow-composer'], '100%');
+  assert.equal(style['--wsk-composer-color'], '#445566');
+  const swatch = panel.querySelectorAll('input').find(el => el.getAttribute('aria-label') === '输入框底色');
+  swatch.value = '#112233';
+  swatch.dispatch('input');
+  swatch.dispatch('change');
+  await flush();
+  const saved = JSON.parse(env.localStorage.getItem(key));
+  assert.equal(saved.followComposer, false);
+  assert.equal(style['--wsk-follow-composer'], '0%');
+  assert.equal(style['--wsk-follow-sidebar'], '100%');
+  env.window.emitStorage({ key, newValue: JSON.stringify({ ...saved, followComposer: true }) });
+  await flush();
+  assert.equal(style['--wsk-follow-composer'], '100%');
+  assert.equal(buttons[1].getAttribute('aria-pressed'), 'true');
+});
+
+test('art layout applies only to the built-in default crop and supports keyboard navigation', async t => {
+  const env = mounted(t);
+  assert.match(env.css(), /_composerHero/);
+  const tabs = env.panel.querySelectorAll('[role="tab"]');
+  tabs[0].dispatch('keydown', { key: 'ArrowLeft' });
+  assert.equal(env.document.activeElement, tabs[2]);
+  assert.equal(tabs[2].tabIndex, 0);
+  tabs[2].dispatch('keydown', { key: 'Home' });
+  assert.equal(env.document.activeElement, tabs[0]);
+  env.panel.querySelectorAll('[role="switch"]').find(el => el.textContent.includes('宽屏')).click();
+  await flush();
+  assert.doesNotMatch(env.css(), /_composerHero/);
+  env.sync({ artLayout: true, posX: 50 });
+  await flush();
+  assert.doesNotMatch(env.css(), /_composerHero/);
+  env.sync({ artLayout: true, posX: 100 });
+  await flush();
+  assert.match(env.css(), /_composerHero/);
 });
 
 test('storage failures show the unsaved indicator', async t => {

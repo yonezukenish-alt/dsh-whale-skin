@@ -2,7 +2,19 @@
 
 Set a photo, an image URL or the built-in watercolor whale as your chat background. The wallpaper extends from the title bar across the sidebar and conversation, follows DSH light and dark modes, and uses a single uniform tint with no directional gradients. The panel is split into three pages, **Wallpaper / Surfaces / Reading**: pick wallpaper and overall tone on Wallpaper, tune the composer and sidebar on Surfaces, and adjust typography and text contrast on Reading. Adjust composer opacity or keep the contrast guard on for clearer text, or switch to **清晰阅读 · Reading** for higher contrast.
 
-![Immersive wallpaper in dark mode](preview.webp)
+![Light chat preview](preview.webp)
+
+## Space for the illustration
+
+On wide screens, the greeting and composer sit to the left of the whale. This applies to a new chat with the built-in image, Fill and the middle-right focus point. Turn off **Offset home on wide screens** under **Wallpaper → Fit & focus** to center the composer. Narrow windows, custom wallpapers and active conversations retain their usual layout.
+
+![Dark chat preview](night.webp)
+
+These previews use a sample interface. Menus and layout vary by DSH version and installed plugins.
+
+## Follow the DSH theme
+
+Settings and other global pages use solid theme colors. Menus and dialogs retain their native styles. Select **Theme** next to the veil, composer or sidebar tint to follow the active palette independently. **Custom** switches just that surface to a saved color. Existing non-default colors survive upgrades. Tinted presets change the corresponding switches.
 
 In the Chinese interface, each new session opens with a greeting and a small sunrise, sun or moon based on local time. Other languages keep the original headline.
 
@@ -33,9 +45,9 @@ The **聊天输入框 · Composer** group on the Surfaces page works independent
 
 1. Pick one of three quick styles: **清透原色** (clear, blur-free), **柔和薄雾** (soft frosted mist) or **极薄透底** (nearly bare, text guard kept on).
 2. Fine-tune tint color, fill opacity, blur (`0` turns frosted glass off completely, with 62% fill opacity by default), rim brightness, the subtle glass rim highlight, corner radius and shadow strength.
-3. If light sidebar text is hard to read, use **侧边栏色调 · Sidebar tint** and the **侧边栏衬底 · Sidebar tint** slider in the **左侧边栏 · Sidebar** group on the same page to add a uniform navy backing (no gradient, no blur).
+3. If light sidebar text is hard to read, use **侧边栏色调 · Sidebar tint** and the **侧边栏衬底 · Sidebar tint** slider in the **左侧边栏 · Sidebar** group on the same page to add a uniform backing (no gradient, no blur).
 
-In dark mode composer text is bright off-white with a subtle dark halo; in light mode it uses dark ink, so typed text stays readable at any transparency.
+The composer inherits the theme text color. The contrast guard softens custom tints in light mode and dims the image in dark mode.
 
 ## Use your own wallpaper
 

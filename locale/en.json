@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Glasslight",
-    "description": "Custom wallpaper and chat skin for DeepSeek Harness with three-panel settings (Wallpaper, Surfaces, Reading), six presets, and independent composer and sidebar controls.",
+    "description": "Glasslight adds a watercolor whale wallpaper to DSH chat, places the composer beside the illustration on wide screens and follows the active theme. It supports local images, image URLs and six presets.",
     "detail": "docs/DETAIL.md"
   }
 }
