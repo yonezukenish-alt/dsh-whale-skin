@@ -1,4 +1,4 @@
-# Custom Wallpaper & Frosted Glass
+# Glasslight
 
 Set a photo, an image URL or the built-in watercolor whale as your chat background. The wallpaper extends from the title bar across the sidebar and conversation, follows DSH light and dark modes, and uses a single uniform tint with no directional gradients. The panel is split into three pages, **Wallpaper / Surfaces / Reading**: pick wallpaper and overall tone on Wallpaper, tune the composer and sidebar on Surfaces, and adjust typography and text contrast on Reading. Adjust composer opacity or keep the contrast guard on for clearer text, or switch to **清晰阅读 · Reading** for higher contrast.
 

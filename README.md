@@ -2,7 +2,7 @@
 
 <img src="icon.svg" width="64" alt="DeepSeek">
 
-# 自定义壁纸与毛玻璃主题 · Custom Wallpaper & Frosted Glass
+# 璃光壁纸 · Glasslight
 
 **用你喜欢的图片做 DeepSeek Harness 的聊天背景。**
 

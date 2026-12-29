@@ -548,6 +548,10 @@ ${COLS} {
   background-image: none !important;
 }
 
+${PBD} :is([class$="_centerCol"], [class*="_centerCol "], [data-slot="center-column"], [data-dsh-claude-part~="center-column"], [data-dsh-claude-holds~="center-column"]):has([data-global-panel]) {
+  background-color: var(--dsw-alias-bg-base) !important;
+}
+
 ${PBD} [data-dsh-claude-part~="layout-frame"] {
   background-color: transparent !important;
   background-image: none !important;
