@@ -168,7 +168,15 @@ function makeDom(initialStorage) {
           createObjectStore() {},
           close() {},
           transaction() {
-            return { objectStore: () => ({ put(v, k) { idbData.set(k, v); }, get(k) { const r = {}; queueMicrotask(() => { r.result = idbData.get(k); r.onsuccess && r.onsuccess(); }); return r; } }) };
+            const tx = { objectStore: () => ({
+              put(v, k) { idbData.set(k, v); queueMicrotask(() => tx.oncomplete?.()); },
+              get(k) {
+                const r = {};
+                queueMicrotask(() => { r.result = idbData.get(k); r.onsuccess?.(); });
+                return r;
+              },
+            }) };
+            return tx;
           },
         };
         req.result = db;
@@ -209,7 +217,7 @@ function makeDom(initialStorage) {
     },
   };
   vm.createContext(sandbox);
-  vm.runInContext(fs.readFileSync('D:/App/Projects/dsh-whale-skin/client.js', 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync(new URL('../client.js', import.meta.url), 'utf8'), sandbox);
 
   const slotsEntries = { 'conversation.hero.headline': [{ options: { id: 'dsh-whale-skin-greeting' } }] };
   const cleanups = [];
@@ -222,7 +230,7 @@ function makeDom(initialStorage) {
     effect(fn) { const d = fn(); if (typeof d === 'function') cleanups.push(d); },
   };
 
-  return { sandbox, window, document, localStorage, ctx, cleanups, observers, slotsEntries };
+  return { sandbox, window, document, localStorage, ctx, cleanups, observers, slotsEntries, idbData };
 }
 
 const flush = () => new Promise((r) => setTimeout(r, 20));
@@ -421,4 +429,85 @@ test('client plugin: defaults, presets, CSS anti-fog tuning, i18n, storage sync,
   const winStorageCount = (window.listeners.get('storage') || new Set()).size;
   assert.equal(winStorageCount, 0, 'storage listener removed on dispose');
   assert.ok(env.observers.length === 0, 'all MutationObservers disconnected');
+});
+
+const key = 'dsh-whale-skin:settings:v9';
+function mounted(t) {
+  const env = makeDom();
+  env.sandbox.__mod.apply(env.ctx);
+  t.after(() => env.cleanups.forEach(fn => fn()));
+  env.sync = patch => env.window.emitStorage({ key, newValue: JSON.stringify(patch) });
+  env.css = () => env.document.head.querySelector('style').textContent;
+  env.panel = env.document.body.children.find(c => c.id === 'dsh-whale-skin-panel');
+  return env;
+}
+
+test('another window can switch wallpaper URLs without stale loads or passive writes', async t => {
+  const env = mounted(t);
+  const loads = [];
+  env.sandbox.Image = class {
+    naturalWidth = 100;
+    set src(url) { loads.push(this); }
+    removeAttribute() {}
+  };
+  const a = 'https://example.org/a.png', b = 'https://example.org/b.png';
+  env.sync({ source: 'url', url: a });
+  env.sync({ source: 'url', url: b });
+  assert.equal(loads.length, 2);
+  loads[1].onload();
+  loads[0].onload?.();
+  await flush();
+  assert.ok(env.css().includes(b));
+  env.sync({ source: 'url', url: b, blur: 5 });
+  assert.equal(loads.length, 2, 'slider changes do not refetch the same image');
+  env.sync({ source: 'builtin' });
+  await flush();
+  assert.ok(!env.css().includes(b));
+  let writes = 0;
+  env.localStorage.setItem = () => writes++;
+  for (const fn of env.window.listeners.get('pagehide')) fn();
+  assert.equal(writes, 0);
+});
+
+test('replacing an upload twice signals peers and releases obsolete blob URLs', async t => {
+  const env = mounted(t);
+  const revisions = new Set();
+  const input = env.panel.querySelectorAll('input').find(el => el.type === 'file');
+  env.sandbox.createImageBitmap = async () => ({ width: 100, height: 100, close() {} });
+  for (const value of ['one', 'two']) {
+    input.files = [new Blob([value], { type: 'image/png' })];
+    input.dispatch('change');
+    await flush();
+    for (const fn of env.window.listeners.get('pagehide')) fn();
+    const state = JSON.parse(env.localStorage.getItem(key));
+    assert.equal(state.source, 'upload');
+    revisions.add(state.uploadRevision);
+  }
+  assert.equal(revisions.size, 2);
+  const revoked = [];
+  env.sandbox.URL = class extends URL {
+    static createObjectURL(blob) { return 'blob:test-' + blob.size; }
+    static revokeObjectURL(url) { revoked.push(url); super.revokeObjectURL(url); }
+  };
+  env.idbData.set('custom-wallpaper', new Blob(['newest']));
+  env.sync({ source: 'upload', uploadRevision: 'peer' });
+  await flush();
+  assert.ok(env.css().includes('blob:test-6'));
+  env.sync({ source: 'builtin' });
+  assert.ok(revoked.includes('blob:test-6'));
+});
+
+test('dark mode inherits the live veil color and global panels keep a solid surface', t => {
+  const env = mounted(t);
+  assert.ok(env.css().includes('--wsk-paper: inherit;'));
+  assert.ok(env.css().includes(':has([data-global-panel])'));
+  assert.ok(env.css().includes('--dsw-specific-selector: color-mix(in srgb, var(--wsk-composer-color)'));
+});
+
+test('storage failures show the unsaved indicator', async t => {
+  const env = mounted(t);
+  env.localStorage.setItem = () => { throw new Error('quota'); };
+  env.panel.querySelectorAll('button').find(el => el.textContent === '朦胧蓝调').click();
+  await new Promise(resolve => setTimeout(resolve, 240));
+  assert.ok(env.panel.textContent.includes('未保存'));
 });

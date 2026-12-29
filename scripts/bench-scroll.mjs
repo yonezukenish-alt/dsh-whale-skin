@@ -6,7 +6,10 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const CHROME = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const CHROME = process.env.CHROME_PATH || [
+  process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA,
+].filter(Boolean).map(dir => path.join(dir, 'Google', 'Chrome', 'Application', 'chrome.exe')).find(file => fs.existsSync(file));
+if (!CHROME) throw new Error('Set CHROME_PATH to a Chromium executable to run this benchmark.');
 const clientCode = fs.readFileSync(path.join(ROOT, 'client.js'), 'utf8');
 const bgPath = path.join(ROOT, 'assets', 'background.webp');
 
@@ -64,7 +67,7 @@ const server = http.createServer((req, res) => {
     res.end(clientCode);
     return;
   }
-  if (u.pathname === '/bg.webp' && fs.existsSync(bgPath)) {
+  if (u.pathname === '/plugins/dsh-whale-skin/assets/background.webp' && fs.existsSync(bgPath)) {
     res.writeHead(200, { 'content-type': 'image/webp' });
     fs.createReadStream(bgPath).pipe(res);
     return;
@@ -82,7 +85,7 @@ const chrome = spawn(CHROME, [
   '--no-first-run', '--no-default-browser-check', '--window-size=1600,900',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
   'about:blank',
-], { stdio: ['ignore', 'pipe', 'pipe'] });
+], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
 
 const wsUrl = await new Promise((resolve, reject) => {
   let buf = '';
@@ -115,7 +118,7 @@ function send(method, params = {}, sessionId) {
   return new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
 }
 
-try {
+async function run() {
   const { targetInfos } = await send('Target.getTargets');
   const pageTarget = targetInfos.find((t) => t.type === 'page');
   const { sessionId } = await send('Target.attachToTarget', { targetId: pageTarget.targetId, flatten: true });
@@ -143,6 +146,34 @@ try {
     return true;
   })()`);
   await new Promise((r) => setTimeout(r, 500));
+
+  // Verify computed styles in Chromium: a declaration on body can mask a live root variable.
+  const smoke = await evalJs(`(async () => {
+    const panel = document.getElementById('dsh-whale-skin-panel');
+    const input = panel.querySelector('input[aria-label="遮罩色调"]');
+    const bg = new Image();
+    bg.src = '/plugins/dsh-whale-skin/assets/background.webp';
+    await bg.decode();
+    const before = getComputedStyle(document.body, '::after').backgroundColor;
+    const original = input.value;
+    input.value = '#ac3456';
+    input.dispatchEvent(new Event('input'));
+    await new Promise(requestAnimationFrame);
+    const after = getComputedStyle(document.body, '::after').backgroundColor;
+    const paper = getComputedStyle(document.body).getPropertyValue('--wsk-paper').trim();
+    input.value = original;
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new Event('change'));
+    return { before, after, paper, width: bg.naturalWidth };
+  })()`);
+  if (!smoke.width || smoke.paper !== '#ac3456' || smoke.before === smoke.after) {
+    throw new Error('Wallpaper smoke test failed: ' + JSON.stringify(smoke));
+  }
+  console.log('Wallpaper smoke test passed:', smoke);
+  if (process.argv.includes('--smoke')) {
+    await evalJs('window.__wskCleanup()');
+    return;
+  }
 
   const rect = await evalJs(`(() => {
     const p = document.getElementById('dsh-whale-skin-panel');
@@ -285,8 +316,10 @@ try {
   `;
   await runScenario('10 new CSS + DOM streaming load', 'return css;', false, streamDom);
   await runScenario('11 old CSS + DOM streaming load', "return css.replace(/will-change:\\s*scroll-position;/g, '').replace(/content-visibility:\\s*auto;\\s*contain-intrinsic-size:\\s*auto\\s*46px;/g, '').replace(/scrollbar-gutter:\\s*stable;\\s*contain:\\s*layout\\s*style;/g, 'scrollbar-gutter: stable;').replace(/transform:\\s*translate3d\\(0,\\s*0,\\s*0\\);\\s*backface-visibility:\\s*hidden;/g, '');", false, streamDom);
+}
 
-
+try {
+  await run();
 } finally {
   ws.close();
   chrome.kill();

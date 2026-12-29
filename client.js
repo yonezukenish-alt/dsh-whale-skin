@@ -486,7 +486,7 @@ ${dpbd('')} {
   --dsw-alias-label-caption: #e4ecf9 !important;
   --dsw-alias-label-dimmed: #e4ecf9 !important;
   --dsw-alias-label-primary-dimmed: #f2f5fc !important;
-  --wsk-paper: ${s.veilColor};
+  --wsk-paper: inherit;
   --dsw-specific-sidebar-fill: transparent !important;
   --dsh-claude-sidebar-canvas: transparent !important;
   --wsk-edge: rgba(5,13,28,.88);
@@ -667,7 +667,7 @@ ${dpbd(' [data-composer-card] textarea')}, ${dpbd(' [data-composer-card] [conten
   text-shadow: ${composerTextGuard} !important;
 }
 ${dpbd(' [data-composer-card]')} {
-  --dsw-specific-selector: color-mix(in srgb, ${s.composerColor} 70%, transparent) !important;
+  --dsw-specific-selector: color-mix(in srgb, var(--wsk-composer-color) 70%, transparent) !important;
 }
 ${dpbd(' [data-composer-card] textarea::placeholder')} {
   color: #b9cbe4 !important;
@@ -801,7 +801,6 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
 
     function createStore(onChange) {
       let state = loadSettings();
-      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state)); } catch {}
       let uploadBlobUrl = null;
       let disposed = false;
       let generation = 0;
@@ -809,16 +808,24 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
       let remoteReady = '';
       let warning = '';
       let saved = true;
+      let dirty = true;
       let persistTimer = 0;
       const listeners = new Set();
 
       function flushPersist() {
         if (persistTimer) { clearTimeout(persistTimer); persistTimer = 0; }
-        if (disposed) return;
-        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state)); saved = true; }
-        catch { saved = false; }
+        if (disposed || !dirty) return;
+        const wasSaved = saved;
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(state));
+          dirty = false;
+          saved = true;
+        } catch { saved = false; }
+        if (saved !== wasSaved) for (const fn of [...listeners]) fn(state);
       }
+      flushPersist();
       function schedulePersist() {
+        dirty = true;
         if (persistTimer) return;
         persistTimer = setTimeout(flushPersist, 200);
       }
@@ -857,14 +864,31 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
         return generation;
       }
 
+      function releaseUpload() {
+        if (uploadBlobUrl) URL.revokeObjectURL(uploadBlobUrl);
+        uploadBlobUrl = null;
+      }
+
       const onStorage = (e) => {
-        if (disposed || e.key !== SETTINGS_KEY) return;
-        try {
-          if (persistTimer) { clearTimeout(persistTimer); persistTimer = 0; }
-          state = e.newValue ? sanitize(JSON.parse(e.newValue)) : { ...DEFAULTS };
-          saved = true;
-          emit();
-        } catch {}
+        if (disposed || (e.key !== SETTINGS_KEY && e.key !== null)) return;
+        if (e.storageArea && e.storageArea !== localStorage) return;
+        let incoming;
+        try { incoming = e.newValue ? sanitize(JSON.parse(e.newValue)) : { ...DEFAULTS }; }
+        catch { return; }
+        if (persistTimer) { clearTimeout(persistTimer); persistTimer = 0; }
+        const changed = state.source !== incoming.source ||
+          (incoming.source === 'url' && incoming.url !== state.url) ||
+          (incoming.source === 'upload' && incoming.uploadRevision !== state.uploadRevision);
+        state = incoming;
+        dirty = false;
+        saved = true;
+        if (changed || !e.newValue) {
+          nextSource();
+          releaseUpload();
+          remoteReady = '';
+          void restoreWallpaper();
+        }
+        emit();
       };
       window.addEventListener('storage', onStorage);
 
@@ -886,6 +910,27 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
         });
       }
 
+      async function restoreWallpaper() {
+        const stamp = generation;
+        try {
+          if (state.source === 'upload') {
+            const blob = await idbRead(DB_WALL_KEY);
+            if (disposed || stamp !== generation) return;
+            if (!blob?.size) throw new Error(t('errLoadImg'));
+            uploadBlobUrl = URL.createObjectURL(blob);
+          } else if (state.source === 'url') {
+            const url = state.url;
+            await checkImage(url);
+            if (disposed || stamp !== generation) return;
+            remoteReady = url;
+          } else return;
+        } catch {
+          if (disposed || stamp !== generation) return;
+          warning = t('warnFallback');
+        }
+        emit();
+      }
+
       return {
         get: () => state,
         warning: () => warning,
@@ -899,7 +944,11 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
         set onLive(fn) { onLiveFn = fn; },
         set(patch) {
           if (disposed) return;
-          if (patch.source) nextSource();
+          if (patch.source) {
+            nextSource();
+            if (patch.source !== 'upload') releaseUpload();
+            if (patch.source !== 'url') remoteReady = '';
+          }
           state = sanitize({ ...state, ...patch });
           schedulePersist();
           emit();
@@ -913,28 +962,9 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
           window.removeEventListener('storage', onStorage);
           window.removeEventListener('pagehide', onPageHide);
           listeners.clear();
-          if (uploadBlobUrl) URL.revokeObjectURL(uploadBlobUrl);
+          releaseUpload();
         },
-        async restoreWallpaper() {
-          const stamp = generation;
-          try {
-            if (state.source === 'upload') {
-              const blob = await idbRead(DB_WALL_KEY);
-              if (disposed || stamp !== generation) return;
-              if (!blob?.size) throw new Error(t('errLoadImg'));
-              uploadBlobUrl = URL.createObjectURL(blob);
-            } else if (state.source === 'url') {
-              const url = state.url;
-              await checkImage(url);
-              if (disposed || stamp !== generation) return;
-              remoteReady = url;
-            } else return;
-          } catch {
-            if (disposed || stamp !== generation) return;
-            warning = t('warnFallback');
-          }
-          emit();
-        },
+        restoreWallpaper,
         async importFile(file) {
           if (!file || !file.type.startsWith('image/')) throw new Error(t('errPickImage'));
           if (file.size > 32 * 1024 * 1024) throw new Error(t('errTooBig'));
@@ -974,9 +1004,10 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
             if (disposed || stamp !== generation) return false;
             await idbWrite(DB_WALL_KEY, outBlob);
             if (disposed || stamp !== generation) return false;
-            if (uploadBlobUrl) URL.revokeObjectURL(uploadBlobUrl);
+            releaseUpload();
             uploadBlobUrl = URL.createObjectURL(outBlob);
-            this.set({ source: 'upload' });
+            // Replacing an upload must change localStorage even if all sliders stay the same.
+            this.set({ source: 'upload', uploadRevision: window.crypto?.randomUUID?.() || Date.now() + '-' + Math.random() });
             return true;
           } finally {
             if (bitmap && bitmap.close) bitmap.close();
@@ -987,7 +1018,11 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
           const u = imageUrl(String(rawUrl || '').trim());
           if (!u) throw new Error(t('errBadUrl'));
           const stamp = nextSource();
-          await checkImage(u);
+          try { await checkImage(u); }
+          catch (error) {
+            if (disposed || stamp !== generation) return false;
+            throw error;
+          }
           if (disposed || stamp !== generation) return false;
           remoteReady = u;
           this.set({ url: u, source: 'url' });
@@ -1128,7 +1163,7 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
         btnUpload.disabled = true;
         setStatus(t('stCompressing'), false);
         try {
-          if (!await store.importFile(f)) return;
+          if (!await store.importFile(f)) { setStatus(''); return; }
           setStatus(t('stUploadOk'), false);
         } catch (e) {
           setStatus((e && e.message) || t('errImport'), true);
@@ -1155,7 +1190,7 @@ ${panelCss(darkPanel, `${HD} #dsh-whale-skin-panel`)}
         urlApply.disabled = true;
         setStatus(t('stTesting'), false);
         try {
-          if (!await store.applyUrl(val)) return;
+          if (!await store.applyUrl(val)) { setStatus(''); return; }
           setStatus(t('stUrlOk'), false);
         } catch (e) {
           setStatus((e && e.message) || t('errApply'), true);
