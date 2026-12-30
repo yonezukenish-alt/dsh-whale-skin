@@ -77,7 +77,7 @@ window.__ModuleLoader__.load({
 
     const MESSAGES = {
       zh: {
-        title: '璃光壁纸', subtitle: '壁纸与配色 · 明暗跟随 DSH', globalWallpaper: '在插件、设置等页面显示壁纸', follow: '跟随主题', customTint: '自选色', artLayout: '宽屏时避开插画主体', closeTitle: '收起',
+        title: '璃光壁纸', subtitle: '壁纸与配色 · 明暗跟随 DSH', globalWallpaper: '在插件、设置等页面显示壁纸', follow: '跟随主题', customTint: '自选色', artLayout: '宽屏时加宽输入框', closeTitle: '收起',
         presetImmerse: '原画通透', presetBlue: '朦胧蓝调', presetGlass: '毛玻璃拟态', presetMidnight: '暗夜沉浸', presetPaper: '奶油纸感', presetRead: '清晰阅读',
         secWallpaper: '壁纸', secFit: '画面适配', secComposer: '聊天输入框', secWallTone: '壁纸色调与质感', secWallFeel: '壁纸质感（遮罩与色彩）', secDetails: '界面细节',
         tabWall: '壁纸', tabSurface: '质感', tabText: '阅读', secSidebar: '左侧边栏', sidebarColorLabel: '侧边栏色调', secStyle: '风格预设',
@@ -103,7 +103,7 @@ window.__ModuleLoader__.load({
         errImport: '图片导入失败', errApply: '链接壁纸应用失败',
       },
       en: {
-        title: 'Wallpaper & Skin', subtitle: 'Colors follow the DSH theme', globalWallpaper: 'Show wallpaper on other pages', follow: 'Theme', customTint: 'Custom', artLayout: 'Offset home on wide screens', closeTitle: 'Close',
+        title: 'Wallpaper & Skin', subtitle: 'Colors follow the DSH theme', globalWallpaper: 'Show wallpaper on other pages', follow: 'Theme', customTint: 'Custom', artLayout: 'Widen composer on wide screens', closeTitle: 'Close',
         presetImmerse: 'Vivid', presetBlue: 'Blue Mood', presetGlass: 'Frosted', presetMidnight: 'Midnight', presetPaper: 'Soft Paper', presetRead: 'Reading',
         secWallpaper: 'Wallpaper', secFit: 'Fit & focus', secComposer: 'Composer', secWallTone: 'Wallpaper tone & cards', secWallFeel: 'Wallpaper texture & color', secDetails: 'Details',
         tabWall: 'Wallpaper', tabSurface: 'Surfaces', tabText: 'Reading', secSidebar: 'Sidebar', sidebarColorLabel: 'Sidebar tint', secStyle: 'Style presets',
@@ -749,9 +749,9 @@ ${PBD} :is([data-conversation-scroll], [data-dsh-claude-transcript], [data-markd
 ${offsetArt ? `
 @media ${wideScreen} {
   ${PBD} [data-content-phase="hero"]:not([data-conversation-variant="embedded"]) [data-composer-seat] :is([class$="_composerHero"], [class*="_composerHero "]) {
-    width: clamp(min(100%, 470px), 48%, 740px);
-    margin-inline-end: min(46%, max(0px, 100% - 470px));
-    padding-block-end: clamp(32px, 15vh, 176px);
+    --dsh-composer-card-max-width: 1000px;
+    width: min(100%, calc(var(--dsh-composer-card-max-width) + 2 * var(--dsh-composer-side-clearance)));
+    margin-inline: auto;
   }
 }
 ${PBD} [data-content-phase="hero"] [data-composer-card] {

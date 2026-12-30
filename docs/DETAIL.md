@@ -4,9 +4,9 @@ Set a photo, an image URL or the built-in watercolor whale as your DSH wallpaper
 
 ![Light chat preview](preview.webp)
 
-## Space for the illustration
+## Wide-screen composer
 
-On wide screens, the greeting and composer sit to the left of the whale. This applies to a new chat with the built-in image, Fill and the middle-right focus point. Turn off **Offset home on wide screens** under **Wallpaper → Fit & focus** to center the composer. Narrow windows, custom wallpapers and active conversations retain their usual layout.
+The greeting and composer are centered in the chat area. With the built-in wallpaper, Fill and the default middle-right focus, the composer expands to 1000 px on wide screens. Turn off **Widen composer on wide screens** under **Wallpaper → Fit & focus** to use the standard DSH width. Narrow windows, custom wallpapers and active conversations retain their usual layout.
 
 ![Dark chat preview](night.webp)
 

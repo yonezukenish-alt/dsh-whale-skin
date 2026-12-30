@@ -545,6 +545,9 @@ test('theme tints preserve previous custom colors, toggle independently and sync
 test('art layout applies only to the built-in default crop and supports keyboard navigation', async t => {
   const env = mounted(t);
   assert.match(env.css(), /_composerHero/);
+  assert.match(env.css(), /--dsh-composer-card-max-width: 1000px/);
+  assert.match(env.css(), /margin-inline: auto/);
+  assert.doesNotMatch(env.css(), /margin-inline-end: min\(46%/);
   assert.ok(env.css().includes('[data-plugin-empty-artwork] {'));
   const tabs = env.panel.querySelectorAll('[role="tab"]');
   tabs[0].dispatch('keydown', { key: 'ArrowLeft' });
