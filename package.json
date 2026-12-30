@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-skin",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Glasslight shares a wallpaper across DSH chat, plugins, tasks and settings. It follows the current theme and supports a watercolor whale illustration, local images, image URLs and six presets.",
   "private": true,
   "type": "module",

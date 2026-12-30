@@ -355,25 +355,59 @@ ${scope('.wsk-note')} { font-size: 11px; color: ${p.sub} !important; opacity: 0.
 `;
     }
 
+    // A body:has(...) ancestor in every chat rule invalidates the transcript on
+    // editor DOM changes. Track one live panel and only search newly mounted trees.
+    const PANEL_FLAG = 'data-dsh-whale-panel';
+    function watchGlobalPanel(html, body) {
+      const selector = '[data-global-panel]';
+      let panel = body.querySelector(selector);
+      html.toggleAttribute(PANEL_FLAG, !!panel);
+      const observer = new MutationObserver(records => {
+        if (panel) {
+          if (panel.hasAttribute('data-global-panel') && body.contains(panel)) return;
+          // A second panel may already be mounted behind the one that closed.
+          panel = body.querySelector(selector);
+          if (!panel) html.removeAttribute(PANEL_FLAG);
+          return;
+        }
+        for (const record of records) {
+          const added = record.type === 'attributes' ? [record.target] : record.addedNodes;
+          for (const node of added) {
+            if (node.nodeType !== 1) continue;
+            const match = node.matches(selector) ? node : node.firstElementChild && node.querySelector(selector);
+            if (!match || !body.contains(match)) continue;
+            panel = match;
+            html.setAttribute(PANEL_FLAG, '');
+            return;
+          }
+        }
+      });
+      observer.observe(body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-global-panel'] });
+      return () => {
+        observer.disconnect();
+        html.removeAttribute(PANEL_FLAG);
+      };
+    }
+
     function buildCss(s, wallUrl) {
       const H = 'html:root[data-dsh-whale-skin="1"]';
       const HD = 'html[data-dsh-whale-skin="1"][data-dsh-whale-dark][data-dsh-whale-dark]';
       const BD = 'body[data-we-wallpaper][data-we-wallpaper][data-we-wallpaper]';
       // Share the fixed layers and window chrome, keeping conversation rules out of other pages.
       const ALL = `${H} ${BD}`;
-      const CHAT = ':not(:has([data-global-panel]))';
-      const PBD = `${ALL}${CHAT}`;
-      const GLOBAL = `${ALL}:has([data-global-panel])`;
+      const CHAT = `:not([${PANEL_FLAG}])`;
+      const PBD = `${H}${CHAT} ${BD}`;
+      const GLOBAL = `${H}[${PANEL_FLAG}] ${BD}`;
       const scope = s.globalWallpaper ? '' : CHAT;
-      const WALL = `${ALL}${scope}`;
-      const DARK = `${HD} ${BD}${scope}`;
+      const WALL = s.globalWallpaper ? ALL : PBD;
+      const DARK = `${HD}${scope} ${BD}`;
       const page = `${ALL} [data-global-panel]`;
       const emptyState = `${page} [data-plugin-panel] [data-empty] > :has(> [data-plugin-empty-artwork])`;
       const wideScreen = '(min-width: 1120px) and (min-height: 600px) and (min-aspect-ratio: 3/2)';
-      const frame = ':is([data-dsh-claude-part~="layout-frame"], [class$="_frame"], [class*="_frame "]):has([data-global-panel])';
       const column = (slot, name) => `:is([data-slot="${slot}-column"], [data-dsh-claude-part~="${slot}-column"], [data-dsh-claude-holds~="${slot}-column"], [class$="_${name}Col"], [class*="_${name}Col "])`;
       const sidebar = column('sidebar', 'sidebar');
       const center = column('center', 'center');
+      const frame = `:is([data-dsh-claude-part~="layout-frame"], [class$="_frame"]:has(> ${center}), [class*="_frame "]:has(> ${center}))`;
       const right = column('rightbar', 'rightbar');
       const veilGradient = 'color-mix(in srgb, var(--wsk-light-veil) var(--wsk-veil-alpha, 45%), transparent)';
       const darkVeilGradient = 'color-mix(in srgb, var(--wsk-veil-tint) var(--wsk-dark-veil-alpha, 45%), transparent)';
@@ -387,7 +421,7 @@ ${scope('.wsk-note')} { font-size: 11px; color: ${p.sub} !important; opacity: 0.
       const textFont = fontStack(s.fontPreset);
       const composerFill = `color-mix(in srgb, var(--wsk-input-fill) ${composerAlpha}, transparent)`;
       const railFill = 'color-mix(in srgb, var(--wsk-rail-fill) var(--wsk-sidebar-alpha), transparent)';
-      const edge = s.protect ? '0 1px 3px var(--wsk-edge), 0 0 7px var(--wsk-halo)' : 'none';
+      const edge = s.protect ? '0 1px 1px var(--wsk-edge)' : 'none';
 
       const SHELL = [
         center, right,
@@ -460,7 +494,6 @@ ${ALL} {
   --wsk-accent: color-mix(in srgb, var(--dsw-alias-link, var(--dsw-alias-brand-primary, LinkText)) 82%, var(--wsk-ink));
   --wsk-line: var(--dsw-alias-border-l3, color-mix(in srgb, var(--wsk-ink) 14%, transparent));
   --wsk-edge: color-mix(in srgb, var(--wsk-base) 94%, transparent);
-  --wsk-halo: color-mix(in srgb, var(--wsk-base) 50%, transparent);
   --wsk-veil-tint: color-mix(in srgb, var(--wsk-base) var(--wsk-follow-veil), var(--wsk-paper));
   --wsk-composer-tint: color-mix(in srgb, var(--wsk-raised) var(--wsk-follow-composer), var(--wsk-composer-color));
   --wsk-sidebar-tint: color-mix(in srgb, var(--wsk-rail) var(--wsk-follow-sidebar), var(--wsk-sidebar-color));
@@ -623,13 +656,12 @@ ${PBD} :where(${COLS}) {
   background-image: none !important;
 }
 
-${WALL} :is([data-dsh-claude-part~="layout-frame"], [class$="_frame"]:has(> ${center}), [class*="_frame "]:has(> ${center})) {
+${WALL} ${frame} {
   --dsw-specific-sidebar-fill: transparent !important;
   --dsh-claude-sidebar-canvas: transparent !important;
   background: transparent !important;
 }
-${WALL} :is([class$="_frame"], [class*="_frame "]):has(> ${center})::before,
-${WALL} [data-dsh-claude-part~="layout-frame"]::before {
+${WALL} ${frame}::before {
   background: transparent !important;
 }
 ${WALL} ${sidebar} {
@@ -638,7 +670,7 @@ ${WALL} ${sidebar} {
   outline: 0 !important;
   box-shadow: 0 calc(-1 * var(--dsh-windows-titlebar-height, 40px)) 0 0 ${railFill} !important;
   backdrop-filter: none !important;
-  text-shadow: ${s.protect ? '0 1px 3px var(--wsk-edge)' : 'none'};
+  text-shadow: ${edge};
 }
 ${WALL} :is([data-pane="sidebar"], [data-slot="sidebar"], [data-dsh-claude-part~="sidebar-root"], span[style*="--dsw-specific-sidebar-fill"], [data-side="sidebar"], .dshDesktopSidebarSurface, [data-dsh-claude-part~="logo-row"]) {
   background-color: transparent !important;
@@ -710,15 +742,12 @@ ${PBD} [data-composer-card] textarea::placeholder {
   opacity: 1;
 }
 
-${ALL}, ${ALL} :where(#root, button, input, textarea, select, [contenteditable="true"]) {
+/* Let text inherit the font tokens. Avoid matching every glyph in math and code. */
+${ALL}, ${ALL} :where(#root, button, input, textarea, select, [contenteditable="true"], [data-text-interaction-source]):not([class*="iconfont"], [class*="material-symbols"]) {
   font-family: ${textFont} !important;
   font-synthesis: none;
 }
-${ALL} :not(code, pre, kbd, samp, code *, pre *, kbd *, samp *, .katex, .katex *, [class*="monaco-"], .monaco-editor *, .xterm *, [class*="iconfont"], [class*="material-symbols"], script, style) {
-  font-family: ${textFont} !important;
-  font-synthesis: none;
-}
-${ALL} :is(pre, code, kbd, samp, pre *, code *, kbd *, samp *, .cm-line, .cm-line *):not(.katex, .katex *) {
+${ALL} :is(pre, code, kbd, samp, .cm-line):not(.katex, .katex *) {
   font-family: ${CODE_FONT} !important;
   text-shadow: none;
 }
@@ -731,10 +760,10 @@ ${PBD} header[data-window-drag]:is([class$="_headerBlank"], [class*="_headerBlan
   box-shadow: none !important;
 }
 ${PBD} :is([data-slot="top-strip"], [data-dsh-header-band], [data-conversation-scroll], [data-dsh-claude-transcript]) {
-  text-shadow: ${s.protect ? '0 1px 2px var(--wsk-edge)' : 'none'};
+  text-shadow: ${edge};
 }
-${PBD} :is([data-conversation-scroll], [data-dsh-claude-transcript]) :is(p, li, blockquote, h1, h2, h3, h4, td, th):not(pre *, code *, .katex *) {
-  text-shadow: ${edge} !important;
+${PBD} :is([data-conversation-scroll], [data-dsh-claude-transcript]) .katex {
+  text-shadow: ${s.protect ? '0 1px 0 var(--wsk-edge)' : 'none'};
 }
 ${WALL} :is([data-pane="sidebar"], [data-slot="sidebar-column"], [class*="_sidebarCol"], [data-slot="sidebar"], [data-dsh-claude-part~="sidebar-root"]) :is(button, a, label, span, div, p, time, small, [role="tab"], [role="treeitem"]):not([class*="icon"]):not(h1, h2, h3, h4) {
   font-weight: 500;
@@ -1900,6 +1929,7 @@ ${panelCss(panel, `${H} #dsh-whale-skin-panel`)}
         ctx.effect(() => {
           const html = document.documentElement;
           const body = document.body;
+          const stopWatchingPanel = watchGlobalPanel(html, body);
           const hadWeWall = body.hasAttribute('data-we-wallpaper');
 
           html.setAttribute('data-dsh-whale-skin', '1');
@@ -2033,6 +2063,7 @@ ${panelCss(panel, `${H} #dsh-whale-skin-panel`)}
             if (livePaint) cancelAnimationFrame(livePaint);
             store.dispose();
             darkObserver.disconnect();
+            stopWatchingPanel();
             if (typeof releaseGreeting === 'function') releaseGreeting();
             cleanupFloating();
             styleEl.remove();

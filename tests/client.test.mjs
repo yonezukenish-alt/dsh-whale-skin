@@ -9,6 +9,7 @@ function makeDom(initialStorage) {
 
   class El {
     constructor(tag) {
+      this.nodeType = 1;
       this.tagName = tag.toUpperCase();
       this.children = [];
       this.parentNode = null;
@@ -58,6 +59,9 @@ function makeDom(initialStorage) {
       }
     }
     getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; }
+    toggleAttribute(k, force) { if (force) this.setAttribute(k, ''); else this.removeAttribute(k); }
+    get firstElementChild() { return this.children[0] || null; }
+    contains(node) { return node === this || this.children.some(c => c.contains(node)); }
     hasAttribute(k) { return this.attrs.has(k); }
     removeAttribute(k) { this.attrs.delete(k); }
     appendChild(c) { if (c.parentNode) c.parentNode.removeChild(c); c.parentNode = this; this.children.push(c); c.isConnected = true; return c; }
@@ -76,6 +80,7 @@ function makeDom(initialStorage) {
     click() { this.dispatch('click'); }
     focus() { document.activeElement = this; }
     matches(sel) {
+      if (sel === '[data-global-panel]') return this.hasAttribute('data-global-panel');
       if (sel.includes('#dsh-whale-skin-panel')) return this.id === 'dsh-whale-skin-panel';
       if (sel === ':popover-open') return false;
       return false;
@@ -100,6 +105,7 @@ function makeDom(initialStorage) {
   }
 
   function matchesSimple(el, sel) {
+    if (sel === '[data-global-panel]') return el.matches(sel);
     if (sel.startsWith('.')) return el.className.split(/\s+/).includes(sel.slice(1));
     if (sel.startsWith('#')) return el.id === sel.slice(1);
     if (sel.startsWith('button')) return el.tagName === 'BUTTON';
@@ -502,12 +508,12 @@ test('global panels share the wallpaper and palette, while composer rules stay i
   assert.match(css, /--wsk-veil-tint: .*var\(--wsk-paper\)/);
   assert.match(css, /\[data-we-wallpaper\]::before \{[^}]*background-image:/);
   assert.match(css, /\[data-global-panel\] \{[^}]*--wsk-page-alpha/);
-  assert.doesNotMatch(css, /:has\(\[data-global-panel\]\) #root/);
+  assert.doesNotMatch(css, /:has\(\[data-global-panel\]\)/);
   assert.equal(css.match(/background-image: url\(/g).length, 1);
   for (const page of ['data-plugin-panel', 'task-manager-page', 'skill-explorer', 'data-mnemon-surface']) {
     assert.ok(css.includes(page));
   }
-  assert.match(css, /:not\(:has\(\[data-global-panel\]\)\) \[data-composer-card\]/);
+  assert.match(css, /:not\(\[data-dsh-whale-panel\]\) body[^{}]* \[data-composer-card\]/);
   assert.match(css, /--wsk-rail: var\(--dsw-specific-sidebar-fill/);
   assert.match(css, /--wsk-base: var\(--dsw-alias-bg-base/);
   assert.match(css, /--dsw-specific-selector: color-mix\(in srgb, var\(--wsk-input-fill\)/);
@@ -589,15 +595,59 @@ test('global wallpaper defaults on for upgrades, persists opt-out and follows ot
   assert.equal(saved.globalWallpaper, false);
   assert.equal(saved.posX, 50);
   assert.equal(toggle.getAttribute('aria-checked'), 'false');
-  assert.ok(env.css().includes(':not(:has([data-global-panel]))::before'));
-  assert.ok(env.css().includes(':has([data-global-panel]) #root'));
+  assert.match(env.css(), /:not\(\[data-dsh-whale-panel\]\) body[^{}]*::before \{[^}]*background-image:/);
+  assert.ok(!env.css().includes(':has([data-global-panel])'));
+  assert.match(env.css(), /\[data-dsh-whale-panel\] body[^{}]* #root/);
   assert.ok(!env.css().includes('--wsk-page-alpha'));
   const reloaded = makeDom({ [key]: JSON.stringify(saved) });
   reloaded.sandbox.__mod.apply(reloaded.ctx);
   t.after(() => reloaded.cleanups.forEach(fn => fn()));
-  assert.ok(reloaded.document.head.querySelector('style').textContent.includes(':has([data-global-panel]) #root'));
+  assert.match(reloaded.document.head.querySelector('style').textContent, /\[data-dsh-whale-panel\] body[^{}]* #root/);
   env.sync({ ...saved, globalWallpaper: true });
   await flush();
   assert.equal(toggle.getAttribute('aria-checked'), 'true');
   assert.ok(env.css().includes('--wsk-page-alpha'));
+});
+
+test('panel tracking handles nested mounts, multiple panels and cleanup without rescanning chat', () => {
+  const env = makeDom();
+  const { body, documentElement: html, createElement } = env.document;
+  const flag = 'data-dsh-whale-panel';
+  const a = createElement('main');
+  a.setAttribute('data-global-panel', '');
+  body.append(a);
+  env.sandbox.__mod.apply(env.ctx);
+  const observer = env.observers.find(o => o.opts.attributeFilter?.includes('data-global-panel'));
+  const notify = (...addedNodes) => observer.cb([{ type: 'childList', addedNodes }]);
+  assert.ok(html.hasAttribute(flag));
+  const b = createElement('main');
+  b.setAttribute('data-global-panel', '');
+  body.append(b);
+  a.remove();
+  notify(b);
+  assert.ok(html.hasAttribute(flag));
+  b.removeAttribute('data-global-panel');
+  observer.cb([{ type: 'attributes', target: b }]);
+  assert.ok(!html.hasAttribute(flag));
+
+  const query = body.querySelector.bind(body);
+  body.querySelector = () => assert.fail('ordinary edits must not search the whole document');
+  const line = createElement('p');
+  line.append(createElement('span'));
+  body.append(line);
+  notify({ nodeType: 3 }, line, a);
+  assert.ok(!html.hasAttribute(flag));
+  b.append(a);
+  notify(b);
+  assert.ok(html.hasAttribute(flag));
+  body.querySelector = query;
+  b.remove();
+  notify();
+  assert.ok(!html.hasAttribute(flag));
+  line.setAttribute('data-global-panel', '');
+  observer.cb([{ type: 'attributes', target: line }]);
+  assert.ok(html.hasAttribute(flag));
+  env.cleanups.forEach(fn => fn());
+  assert.ok(observer.disconnected);
+  assert.ok(!html.hasAttribute(flag));
 });
