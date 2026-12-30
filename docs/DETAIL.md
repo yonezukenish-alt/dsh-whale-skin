@@ -1,6 +1,6 @@
 # Glasslight
 
-Set a photo, an image URL or the built-in watercolor whale as your chat background. The wallpaper extends from the title bar across the sidebar and conversation, follows DSH light and dark modes, and uses a single uniform tint with no directional gradients. The panel is split into three pages, **Wallpaper / Surfaces / Reading**: pick wallpaper and overall tone on Wallpaper, tune the composer and sidebar on Surfaces, and adjust typography and text contrast on Reading. Adjust composer opacity or keep the contrast guard on for clearer text, or switch to **清晰阅读 · Reading** for higher contrast.
+Set a photo, an image URL or the built-in watercolor whale as your DSH wallpaper. The wallpaper extends from the title bar across the sidebar and conversation, follows DSH light and dark modes, and uses a single uniform tint with no directional gradients. The panel is split into three pages, **Wallpaper / Surfaces / Reading**: pick wallpaper and overall tone on Wallpaper, tune the composer and sidebar on Surfaces, and adjust typography and text contrast on Reading. Adjust composer opacity or keep the contrast guard on for clearer text, or switch to **清晰阅读 · Reading** for higher contrast.
 
 ![Light chat preview](preview.webp)
 
@@ -14,7 +14,11 @@ These previews use a sample interface. Menus and layout vary by DSH version and 
 
 ## Follow the DSH theme
 
-Settings and other global pages use solid theme colors. Menus and dialogs retain their native styles. Select **Theme** next to the veil, composer or sidebar tint to follow the active palette independently. **Custom** switches just that surface to a saved color. Existing non-default colors survive upgrades. Tinted presets change the corresponding switches.
+Chat, Plugins, Tasks and Settings share the same wallpaper by default. Global pages add a translucent layer based on the current theme and the card settings under **Reading**. With the default wide-screen illustration layout, the Plugins hint sits lower to leave room for the artwork.
+
+To keep wallpaper in chat only, turn off **Show wallpaper on other pages** under **Wallpaper → Fit & focus**. Menus, dialogs and some third-party panels retain their own backgrounds.
+
+Select **Theme** next to the veil, composer or sidebar tint to follow the active palette independently. **Custom** switches just that surface to a saved color. Existing non-default colors survive upgrades. Tinted presets change the corresponding switches.
 
 In the Chinese interface, each new session opens with a greeting and a small sunrise, sun or moon based on local time. Other languages keep the original headline.
 

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Glasslight",
-    "description": "Glasslight adds a watercolor whale wallpaper to DSH chat, places the composer beside the illustration on wide screens and follows the active theme. It supports local images, image URLs and six presets.",
+    "description": "Glasslight shares a wallpaper across DSH chat, plugins, tasks and settings. It follows the current theme and supports a watercolor whale illustration, local images, image URLs and six presets.",
     "detail": "docs/DETAIL.md"
   }
 }

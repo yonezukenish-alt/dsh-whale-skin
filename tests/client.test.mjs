@@ -347,8 +347,8 @@ test('client plugin: defaults, presets, CSS anti-fog tuning, i18n, storage sync,
   assert.ok(!panelRule.includes('backdrop-filter'), 'panel scroll container has no backdrop-filter');
   assert.ok(styleEl.textContent.includes('contain: layout style') && styleEl.textContent.includes('scrollbar-gutter: stable'), 'panel layout containment present');
   assert.ok(styleEl.textContent.includes('transform: translate3d(0, 0, 0) !important'), 'wallpaper rendered on GPU layer');
-  const afterIdx = styleEl.textContent.indexOf(':not(:has([data-global-panel]))::after {\n  content:');
-  assert.ok(afterIdx > 0, 'veil only exists in chat');
+  const afterIdx = styleEl.textContent.indexOf('[data-we-wallpaper]::after {\n  content:');
+  assert.ok(afterIdx > 0, 'wallpaper veil is shared across pages');
   assert.ok(styleEl.textContent.includes('[data-dsh-whale-dark][data-dsh-whale-dark]'), 'dark rules keep priority over companion themes');
   assert.ok(styleEl.textContent.slice(afterIdx, afterIdx + 600).includes('backdrop-filter: none !important'), 'veil layer has no backdrop-filter');
   assert.ok(styleEl.textContent.includes('"Noto Sans SC"') && styleEl.textContent.includes('font-synthesis: none'), 'default font uses Noto Sans SC with synthetic bold disabled');
@@ -456,6 +456,7 @@ test('another window can switch wallpaper URLs without stale loads or passive wr
   loads[0].onload?.();
   await flush();
   assert.ok(env.css().includes(b));
+  assert.ok(!env.css().includes('[data-plugin-empty-artwork] {'), 'custom wallpaper keeps the centered hint');
   env.sync({ source: 'url', url: b, blur: 5 });
   assert.equal(loads.length, 2, 'slider changes do not refetch the same image');
   env.sync({ source: 'builtin' });
@@ -495,11 +496,17 @@ test('replacing an upload twice signals peers and releases obsolete blob URLs', 
   assert.ok(revoked.includes('blob:test-6'));
 });
 
-test('dark mode inherits the live veil color and global panels keep a solid surface', t => {
+test('global panels share the wallpaper and palette, while composer rules stay in chat', t => {
   const env = mounted(t);
   const css = env.css();
   assert.match(css, /--wsk-veil-tint: .*var\(--wsk-paper\)/);
-  assert.match(css, /:has\(\[data-global-panel\]\) #root/);
+  assert.match(css, /\[data-we-wallpaper\]::before \{[^}]*background-image:/);
+  assert.match(css, /\[data-global-panel\] \{[^}]*--wsk-page-alpha/);
+  assert.doesNotMatch(css, /:has\(\[data-global-panel\]\) #root/);
+  assert.equal(css.match(/background-image: url\(/g).length, 1);
+  for (const page of ['data-plugin-panel', 'task-manager-page', 'skill-explorer', 'data-mnemon-surface']) {
+    assert.ok(css.includes(page));
+  }
   assert.match(css, /:not\(:has\(\[data-global-panel\]\)\) \[data-composer-card\]/);
   assert.match(css, /--wsk-rail: var\(--dsw-specific-sidebar-fill/);
   assert.match(css, /--wsk-base: var\(--dsw-alias-bg-base/);
@@ -538,6 +545,7 @@ test('theme tints preserve previous custom colors, toggle independently and sync
 test('art layout applies only to the built-in default crop and supports keyboard navigation', async t => {
   const env = mounted(t);
   assert.match(env.css(), /_composerHero/);
+  assert.ok(env.css().includes('[data-plugin-empty-artwork] {'));
   const tabs = env.panel.querySelectorAll('[role="tab"]');
   tabs[0].dispatch('keydown', { key: 'ArrowLeft' });
   assert.equal(env.document.activeElement, tabs[2]);
@@ -547,6 +555,7 @@ test('art layout applies only to the built-in default crop and supports keyboard
   env.panel.querySelectorAll('[role="switch"]').find(el => el.textContent.includes('宽屏')).click();
   await flush();
   assert.doesNotMatch(env.css(), /_composerHero/);
+  assert.ok(!env.css().includes('[data-plugin-empty-artwork] {'));
   env.sync({ artLayout: true, posX: 50 });
   await flush();
   assert.doesNotMatch(env.css(), /_composerHero/);
@@ -561,4 +570,31 @@ test('storage failures show the unsaved indicator', async t => {
   env.panel.querySelectorAll('button').find(el => el.textContent === '朦胧蓝调').click();
   await new Promise(resolve => setTimeout(resolve, 240));
   assert.ok(env.panel.textContent.includes('未保存'));
+});
+
+test('global wallpaper defaults on for upgrades, persists opt-out and follows other windows', async t => {
+  const env = mounted(t);
+  env.sync({ __tuned: 3, posX: 50, source: 'builtin' });
+  await flush();
+  const toggle = env.panel.querySelectorAll('[role="switch"]').find(el => el.textContent.includes('在插件'));
+  assert.equal(toggle.getAttribute('aria-checked'), 'true');
+  assert.equal(toggle.style.display || '', '', 'independent of wide-screen art layout');
+  toggle.click();
+  await flush();
+  for (const fn of env.window.listeners.get('pagehide')) fn();
+  const saved = JSON.parse(env.localStorage.getItem(key));
+  assert.equal(saved.globalWallpaper, false);
+  assert.equal(saved.posX, 50);
+  assert.equal(toggle.getAttribute('aria-checked'), 'false');
+  assert.ok(env.css().includes(':not(:has([data-global-panel]))::before'));
+  assert.ok(env.css().includes(':has([data-global-panel]) #root'));
+  assert.ok(!env.css().includes('--wsk-page-alpha'));
+  const reloaded = makeDom({ [key]: JSON.stringify(saved) });
+  reloaded.sandbox.__mod.apply(reloaded.ctx);
+  t.after(() => reloaded.cleanups.forEach(fn => fn()));
+  assert.ok(reloaded.document.head.querySelector('style').textContent.includes(':has([data-global-panel]) #root'));
+  env.sync({ ...saved, globalWallpaper: true });
+  await flush();
+  assert.equal(toggle.getAttribute('aria-checked'), 'true');
+  assert.ok(env.css().includes('--wsk-page-alpha'));
 });

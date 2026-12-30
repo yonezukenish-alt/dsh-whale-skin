@@ -30,6 +30,7 @@ window.__ModuleLoader__.load({
 
     const DEFAULTS = {
       ...IMMERSIVE.v,
+      globalWallpaper: true,
       artLayout: true,
       followVeil: true,
       followComposer: true,
@@ -76,7 +77,7 @@ window.__ModuleLoader__.load({
 
     const MESSAGES = {
       zh: {
-        title: '璃光壁纸', subtitle: '聊天外观 · 全局页面随 DSH 主题', follow: '跟随主题', customTint: '自选色', artLayout: '宽屏时避开插画主体', closeTitle: '收起',
+        title: '璃光壁纸', subtitle: '壁纸与配色 · 明暗跟随 DSH', globalWallpaper: '在插件、设置等页面显示壁纸', follow: '跟随主题', customTint: '自选色', artLayout: '宽屏时避开插画主体', closeTitle: '收起',
         presetImmerse: '原画通透', presetBlue: '朦胧蓝调', presetGlass: '毛玻璃拟态', presetMidnight: '暗夜沉浸', presetPaper: '奶油纸感', presetRead: '清晰阅读',
         secWallpaper: '壁纸', secFit: '画面适配', secComposer: '聊天输入框', secWallTone: '壁纸色调与质感', secWallFeel: '壁纸质感（遮罩与色彩）', secDetails: '界面细节',
         tabWall: '壁纸', tabSurface: '质感', tabText: '阅读', secSidebar: '左侧边栏', sidebarColorLabel: '侧边栏色调', secStyle: '风格预设',
@@ -102,7 +103,7 @@ window.__ModuleLoader__.load({
         errImport: '图片导入失败', errApply: '链接壁纸应用失败',
       },
       en: {
-        title: 'Wallpaper & Skin', subtitle: 'Chat appearance · Pages use the DSH theme', follow: 'Theme', customTint: 'Custom', artLayout: 'Offset home on wide screens', closeTitle: 'Close',
+        title: 'Wallpaper & Skin', subtitle: 'Colors follow the DSH theme', globalWallpaper: 'Show wallpaper on other pages', follow: 'Theme', customTint: 'Custom', artLayout: 'Offset home on wide screens', closeTitle: 'Close',
         presetImmerse: 'Vivid', presetBlue: 'Blue Mood', presetGlass: 'Frosted', presetMidnight: 'Midnight', presetPaper: 'Soft Paper', presetRead: 'Reading',
         secWallpaper: 'Wallpaper', secFit: 'Fit & focus', secComposer: 'Composer', secWallTone: 'Wallpaper tone & cards', secWallFeel: 'Wallpaper texture & color', secDetails: 'Details',
         tabWall: 'Wallpaper', tabSurface: 'Surfaces', tabText: 'Reading', secSidebar: 'Sidebar', sidebarColorLabel: 'Sidebar tint', secStyle: 'Style presets',
@@ -185,6 +186,7 @@ window.__ModuleLoader__.load({
       s.posY = clamp(s.posY, 0, 100, DEFAULTS.posY);
       s.hairline = s.hairline !== false;
       s.protect = s.protect !== false;
+      s.globalWallpaper = s.globalWallpaper !== false;
       s.artLayout = s.artLayout !== false;
       s.source = ['builtin', 'upload', 'url'].includes(s.source) ? s.source : 'builtin';
       s.url = imageUrl(s.url);
@@ -357,12 +359,17 @@ ${scope('.wsk-note')} { font-size: 11px; color: ${p.sub} !important; opacity: 0.
       const H = 'html:root[data-dsh-whale-skin="1"]';
       const HD = 'html[data-dsh-whale-skin="1"][data-dsh-whale-dark][data-dsh-whale-dark]';
       const BD = 'body[data-we-wallpaper][data-we-wallpaper][data-we-wallpaper]';
-      // Keep fonts and the skin panel global. Only chat gets a wallpaper or transparent surfaces.
+      // Share the fixed layers and window chrome, keeping conversation rules out of other pages.
       const ALL = `${H} ${BD}`;
       const CHAT = ':not(:has([data-global-panel]))';
       const PBD = `${ALL}${CHAT}`;
       const GLOBAL = `${ALL}:has([data-global-panel])`;
-      const dpbd = (suffix = '') => `${HD} ${BD}${CHAT}${suffix}`;
+      const scope = s.globalWallpaper ? '' : CHAT;
+      const WALL = `${ALL}${scope}`;
+      const DARK = `${HD} ${BD}${scope}`;
+      const page = `${ALL} [data-global-panel]`;
+      const emptyState = `${page} [data-plugin-panel] [data-empty] > :has(> [data-plugin-empty-artwork])`;
+      const wideScreen = '(min-width: 1120px) and (min-height: 600px) and (min-aspect-ratio: 3/2)';
       const frame = ':is([data-dsh-claude-part~="layout-frame"], [class$="_frame"], [class*="_frame "]):has([data-global-panel])';
       const column = (slot, name) => `:is([data-slot="${slot}-column"], [data-dsh-claude-part~="${slot}-column"], [data-dsh-claude-holds~="${slot}-column"], [class$="_${name}Col"], [class*="_${name}Col "])`;
       const sidebar = column('sidebar', 'sidebar');
@@ -372,6 +379,7 @@ ${scope('.wsk-note')} { font-size: 11px; color: ${p.sub} !important; opacity: 0.
       const darkVeilGradient = 'color-mix(in srgb, var(--wsk-veil-tint) var(--wsk-dark-veil-alpha, 45%), transparent)';
       const wallFilter = 'blur(var(--wsk-wall-blur, 0px)) saturate(var(--wsk-wall-saturate, 1.18)) contrast(var(--wsk-wall-contrast, 1.08))';
       const art = wallUrl === BUILTIN_WALLPAPER;
+      const offsetArt = s.artLayout && art && s.fit === 'cover' && s.posX === 100 && s.posY === 50;
       const lightWallFilter = art ? wallFilter + ' brightness(.96)' : wallFilter;
       const darkWallFilter = wallFilter + ' brightness(var(--wsk-dark-bright, 0.7))';
       const composerAlpha = 'var(--wsk-composer-alpha)';
@@ -381,13 +389,16 @@ ${scope('.wsk-note')} { font-size: 11px; color: ${p.sub} !important; opacity: 0.
       const railFill = 'color-mix(in srgb, var(--wsk-rail-fill) var(--wsk-sidebar-alpha), transparent)';
       const edge = s.protect ? '0 1px 3px var(--wsk-edge), 0 0 7px var(--wsk-halo)' : 'none';
 
-      const COLS = [
-        '[data-phase]:has(> [data-conversation-content])', '[data-conversation-content]',
+      const SHELL = [
         center, right,
         '[data-pane="sidebar"]', '[data-slot="sidebar"]', '[data-dsh-claude-part~="sidebar-root"]',
-        'span[style*="--dsw-specific-sidebar-fill"]', '[data-pane="conversation"]', '[data-rightbar-col]',
-        '.dshDesktopSidebarSurface', '[data-dsh-claude-holds~="conversation-scroll"]',
+        'span[style*="--dsw-specific-sidebar-fill"]', '[data-rightbar-col]',
+        '.dshDesktopSidebarSurface',
         '[data-windows-menu]', '[data-slot="top-strip"]', '[class$="_topStrip"]', '[class*="_topStrip "]',
+      ].join(', ');
+      const COLS = [
+        '[data-phase]:has(> [data-conversation-content])', '[data-conversation-content]',
+        '[data-pane="conversation"]', '[data-dsh-claude-holds~="conversation-scroll"]',
         '[data-composer-seat]', '[class$="_composerSeat"]', '[class*="_composerSeat "]',
         '[class$="_inputArea"]', '[class*="_inputArea "]',
         '[class$="_composerArea"]', '[class*="_composerArea "]', '[class$="_composerWrap"]', '[class*="_composerWrap "]',
@@ -405,8 +416,6 @@ ${scope('.wsk-note')} { font-size: 11px; color: ${p.sub} !important; opacity: 0.
         '[data-content-phase="active"] [data-composer-seat]::after',
         '[data-dsh-claude-transcript] [data-composer-seat]::before',
         '[data-dsh-claude-transcript] [data-composer-seat]::after',
-        '[data-dsh-claude-holds~="sidebar-column"]::before',
-        '[data-side="sidebar"]::before'
       ].map((sel) => `${PBD} ${sel}`).join(',');
 
       // Read the live palette on body, where ThemePresenter publishes it.
@@ -418,8 +427,8 @@ ${scope('.wsk-note')} { font-size: 11px; color: ${p.sub} !important; opacity: 0.
         switchOff: 'color-mix(in srgb, var(--wsk-ink) 30%, transparent)',
       };
       return `
-${H}${CHAT} { background: Canvas !important; }
-${PBD}, ${PBD} #root, ${PBD} > [data-windows-menu] {
+${H}${scope} { background: Canvas !important; }
+${WALL}, ${WALL} #root, ${WALL} > [data-windows-menu] {
   background: transparent !important;
   box-shadow: none !important;
 }
@@ -457,6 +466,73 @@ ${ALL} {
   --wsk-sidebar-tint: color-mix(in srgb, var(--wsk-rail) var(--wsk-follow-sidebar), var(--wsk-sidebar-color));
 }
 
+/* Keep page chrome legible without tinting menus, forms or detail cards. */
+${s.globalWallpaper ? `
+${page} {
+  /* Compensate for a low veil without applying another filter to scrolling content. */
+  --wsk-page-alpha: clamp(${s.protect ? 'max(36%, calc(78% - var(--wsk-veil-alpha)))' : '0%'}, calc(var(--wsk-card) - 32%), 78%);
+  background: color-mix(in srgb, var(--wsk-base) var(--wsk-page-alpha), transparent) !important;
+  --dsw-specific-sidebar-fill: var(--wsk-rail) !important;
+  --dsw-alias-label-secondary: color-mix(in srgb, var(--wsk-ink) 48%, var(--wsk-sub)) !important;
+  --dsw-alias-label-tertiary: color-mix(in srgb, var(--wsk-ink) 26%, var(--wsk-sub)) !important;
+  --dsw-alias-label-caption: var(--dsw-alias-label-tertiary) !important;
+}
+${page} :is([data-plugin-panel], [data-plugin-body], [data-testid="task-manager-page"], [data-dsh-plugin="skill-explorer"]),
+${page} [data-mnemon-surface],
+${page} [data-mnemon-surface] > header,
+${page} [data-mnemon-surface] :is([data-testid="mnemon-canvas"], [class$="_topNavigation"], [class*="_topNavigation "]) {
+  background: transparent !important;
+}
+${page} [data-plugin-panel] :is([class$="_navigationShell"], [class*="_navigationShell "]) {
+  background: color-mix(in srgb, var(--wsk-rail) 24%, transparent) !important;
+}
+${page} [data-plugin-body] > [data-plugin-bar] {
+  background: var(--wsk-base) !important;
+  border-bottom-color: var(--wsk-line) !important;
+}
+/* Let the image show through the tabs until content scrolls underneath. */
+@supports (container-type: scroll-state) {
+  ${page} [data-plugin-body] { container-type: scroll-state; }
+  @container not scroll-state(scrollable: top) {
+    ${page} [data-plugin-body] > [data-plugin-bar] {
+      background: color-mix(in srgb, var(--wsk-rail) 24%, transparent) !important;
+    }
+  }
+}
+${emptyState} {
+  box-sizing: border-box;
+  align-self: center;
+  width: fit-content;
+  max-width: min(100%, 26rem);
+  padding: 20px clamp(16px, 2.5vw, 32px) 26px;
+  border-radius: 18px;
+  border: 1px solid ${s.hairline ? 'var(--wsk-line)' : 'transparent'};
+  color: var(--dsw-alias-label-secondary);
+  background: color-mix(in srgb, var(--wsk-raised) max(68%, var(--wsk-card)), transparent);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 7%);
+}
+${offsetArt ? `
+@media ${wideScreen} {
+  ${page} [data-plugin-panel] [data-empty]:has([data-plugin-empty-artwork]) {
+    justify-content: flex-end;
+    padding-bottom: clamp(32px, 9vh, 104px);
+  }
+  ${emptyState} {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 16px;
+    text-align: start;
+    padding: 16px 22px;
+  }
+  ${page} [data-plugin-empty-artwork] {
+    grid-row: 1 / 3;
+    width: 64px;
+    height: 64px;
+    margin: 0;
+  }
+}
+` : ''}
+` : `
 ${GLOBAL}, ${GLOBAL} #root, ${GLOBAL} ${center}, ${GLOBAL} ${right}, ${GLOBAL} [data-rightbar-col] {
   background: var(--wsk-base) !important;
 }
@@ -467,8 +543,9 @@ ${GLOBAL} ${frame}, ${GLOBAL} ${frame}::before, ${GLOBAL} ${sidebar} {
 ${GLOBAL} ${sidebar} {
   border-inline-end: 1px solid var(--wsk-line) !important;
 }
+`}
 
-${PBD} {
+${WALL} {
   color: var(--wsk-ink);
   --wsk-bubble: var(--wsk-bubble-alpha);
   --wsk-light-veil: color-mix(in srgb, var(--wsk-base) ${s.protect ? '78%' : '0%'}, var(--wsk-veil-tint));
@@ -479,14 +556,15 @@ ${PBD} {
   --dsw-specific-sidebar-wash-top: transparent !important;
   --dsw-specific-sidebar-wash-bottom: transparent !important;
 }
-${dpbd()} {
+${DARK} {
   --wsk-bubble: var(--wsk-bubble-alpha-dark);
   --wsk-input-fill: var(--wsk-composer-tint);
   --wsk-rail-fill: var(--wsk-sidebar-tint);
   --wsk-card: var(--wsk-elevated-dark);
   --wsk-art-ink: var(--wsk-ink);
 }
-${PBD} :is([data-conversation-scroll], [data-dsh-claude-transcript], [data-composer-seat], ${sidebar}) {
+${WALL} ${sidebar},
+${PBD} :is([data-conversation-scroll], [data-dsh-claude-transcript], [data-composer-seat]) {
   --dsw-alias-label-secondary: color-mix(in srgb, var(--wsk-ink) 60%, var(--wsk-sub)) !important;
   --dsw-alias-label-tertiary: var(--wsk-sub) !important;
   --dsw-alias-label-caption: var(--wsk-sub) !important;
@@ -497,7 +575,7 @@ ${PBD} :is([data-conversation-scroll], [data-dsh-claude-transcript], [data-compo
 }
 
 /* Static GPU wallpaper layer: filter computed once, never re-blurred on scroll */
-${PBD}::before {
+${WALL}::before {
   content: "" !important;
   position: fixed !important;
   inset: var(--wsk-wall-inset, 0px) !important;
@@ -515,12 +593,12 @@ ${PBD}::before {
   transform: translate3d(0, 0, 0) !important;
   opacity: 1 !important;
 }
-${dpbd('::before')} {
+${DARK}::before {
   filter: ${darkWallFilter} !important;
   -webkit-filter: ${darkWallFilter} !important;
 }
 
-${PBD}::after {
+${WALL}::after {
   content: "" !important;
   position: fixed !important;
   inset: 0 !important;
@@ -533,23 +611,28 @@ ${PBD}::after {
   -webkit-backdrop-filter: none !important;
 }
 
-${dpbd('::after')} {
+${DARK}::after {
   background: ${darkVeilGradient} !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 
+${WALL} :where(${SHELL}),
 ${PBD} :where(${COLS}) {
   background-color: transparent !important;
   background-image: none !important;
 }
 
-${PBD} :is([data-dsh-claude-part~="layout-frame"], [class$="_frame"]:has(> ${center}), [class*="_frame "]:has(> ${center})) {
+${WALL} :is([data-dsh-claude-part~="layout-frame"], [class$="_frame"]:has(> ${center}), [class*="_frame "]:has(> ${center})) {
   --dsw-specific-sidebar-fill: transparent !important;
   --dsh-claude-sidebar-canvas: transparent !important;
   background: transparent !important;
 }
-${PBD} ${sidebar} {
+${WALL} :is([class$="_frame"], [class*="_frame "]):has(> ${center})::before,
+${WALL} [data-dsh-claude-part~="layout-frame"]::before {
+  background: transparent !important;
+}
+${WALL} ${sidebar} {
   background: ${railFill} !important;
   border: 0 !important;
   outline: 0 !important;
@@ -557,7 +640,7 @@ ${PBD} ${sidebar} {
   backdrop-filter: none !important;
   text-shadow: ${s.protect ? '0 1px 3px var(--wsk-edge)' : 'none'};
 }
-${PBD} :is([data-pane="sidebar"], [data-slot="sidebar"], [data-dsh-claude-part~="sidebar-root"], span[style*="--dsw-specific-sidebar-fill"], [data-side="sidebar"], .dshDesktopSidebarSurface, [data-dsh-claude-part~="logo-row"]) {
+${WALL} :is([data-pane="sidebar"], [data-slot="sidebar"], [data-dsh-claude-part~="sidebar-root"], span[style*="--dsw-specific-sidebar-fill"], [data-side="sidebar"], .dshDesktopSidebarSurface, [data-dsh-claude-part~="logo-row"]) {
   background-color: transparent !important;
   background-image: none !important;
   border: 0 !important;
@@ -565,16 +648,16 @@ ${PBD} :is([data-pane="sidebar"], [data-slot="sidebar"], [data-dsh-claude-part~=
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-${PBD} [data-dsh-claude-part~="layout-frame"] :is([class$="_handle"], [class*="_handle "]),
-${PBD} [data-dsh-claude-part~="layout-frame"] :is([class$="_handle"], [class*="_handle "])::before,
-${PBD} [data-dsh-claude-part~="layout-frame"] :is([class$="_handle"], [class*="_handle "])::after {
+${WALL} [data-dsh-claude-part~="layout-frame"] :is([class$="_handle"], [class*="_handle "]),
+${WALL} [data-dsh-claude-part~="layout-frame"] :is([class$="_handle"], [class*="_handle "])::before,
+${WALL} [data-dsh-claude-part~="layout-frame"] :is([class$="_handle"], [class*="_handle "])::after {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
   border-color: transparent !important;
   box-shadow: none !important;
 }
-${PBD} :is([data-rightbar-col], [data-slot="rightbar-column"], [data-dsh-claude-holds~="rightbar-column"]) {
+${WALL} :is([data-rightbar-col], [data-slot="rightbar-column"], [data-dsh-claude-holds~="rightbar-column"]) {
   background-color: transparent !important;
   background-image: none !important;
   box-shadow: none !important;
@@ -585,6 +668,8 @@ ${PBD} [data-variant="think"][data-expanded] [data-disclosure-header],
 ${PBD} [class*="_stickyHeader"], ${PBD} [class$="_stickyHeader"] {
   background-color: transparent !important;
 }
+${WALL} [data-dsh-claude-holds~="sidebar-column"]::before,
+${WALL} [data-side="sidebar"]::before,
 ${PSEUDO} {
   background: transparent !important;
   display: none !important;
@@ -651,7 +736,7 @@ ${PBD} :is([data-slot="top-strip"], [data-dsh-header-band], [data-conversation-s
 ${PBD} :is([data-conversation-scroll], [data-dsh-claude-transcript]) :is(p, li, blockquote, h1, h2, h3, h4, td, th):not(pre *, code *, .katex *) {
   text-shadow: ${edge} !important;
 }
-${PBD} :is([data-pane="sidebar"], [data-slot="sidebar-column"], [class*="_sidebarCol"], [data-slot="sidebar"], [data-dsh-claude-part~="sidebar-root"]) :is(button, a, label, span, div, p, time, small, [role="tab"], [role="treeitem"]):not([class*="icon"]):not(h1, h2, h3, h4) {
+${WALL} :is([data-pane="sidebar"], [data-slot="sidebar-column"], [class*="_sidebarCol"], [data-slot="sidebar"], [data-dsh-claude-part~="sidebar-root"]) :is(button, a, label, span, div, p, time, small, [role="tab"], [role="treeitem"]):not([class*="icon"]):not(h1, h2, h3, h4) {
   font-weight: 500;
 }
 ${PBD} :is([data-dsh-header-band], [data-slot="top-strip"], [data-rightbar-col]) :is(button, label, time, small, [role="tab"]) {
@@ -661,8 +746,8 @@ ${PBD} :is([data-conversation-scroll], [data-dsh-claude-transcript], [data-markd
   line-height: 1.78;
   font-weight: 450;
 }
-${s.artLayout && art && s.fit === 'cover' && s.posX === 100 && s.posY === 50 ? `
-@media (min-width: 1120px) and (min-height: 600px) and (min-aspect-ratio: 3/2) {
+${offsetArt ? `
+@media ${wideScreen} {
   ${PBD} [data-content-phase="hero"]:not([data-conversation-variant="embedded"]) [data-composer-seat] :is([class$="_composerHero"], [class*="_composerHero "]) {
     width: clamp(min(100%, 470px), 48%, 740px);
     margin-inline-end: min(46%, max(0px, 100% - 470px));
@@ -1342,6 +1427,7 @@ ${panelCss(panel, `${H} #dsh-whale-skin-panel`)}
       const toggleDefs = [
         { key: 'hairline', labelKey: 'hairlineLabel' },
         { key: 'protect', labelKey: 'protectLabel' },
+        { key: 'globalWallpaper', labelKey: 'globalWallpaper' },
         { key: 'artLayout', labelKey: 'artLayout' },
       ];
       const toggleRefs = toggleDefs.map((d) => {
@@ -1430,7 +1516,7 @@ ${panelCss(panel, `${H} #dsh-whale-skin-panel`)}
       put(pages.wall, [
         wallSource,
         section(sectionTitle('secStyle'), presetsEl),
-        section(secTitles.secFit, fitRow, toggleRow('artLayout')),
+        section(secTitles.secFit, fitRow, group(toggleRow('artLayout'), toggleRow('globalWallpaper'))),
         section(secTitles.secWallFeel, group(
           colorRows.veilColor,
           ...['veilOpacity', 'blur', 'saturate', 'contrast'].map(sliderRow),
@@ -1907,7 +1993,7 @@ ${panelCss(panel, `${H} #dsh-whale-skin-panel`)}
             paint = 0;
             const s = store.get();
             applyVars(s);
-            const sig = JSON.stringify([store.effectiveUrl(), s.fit, s.posX, s.posY, s.fontPreset, s.hairline, s.protect, s.artLayout]);
+            const sig = JSON.stringify([store.effectiveUrl(), s.fit, s.posX, s.posY, s.fontPreset, s.hairline, s.protect, s.artLayout, s.globalWallpaper]);
             if (sig !== lastStaticKey) {
               lastStaticKey = sig;
               styleEl.textContent = buildCss(s, store.effectiveUrl());
